@@ -1,0 +1,96 @@
+name: Deploy OLUDNAM to Afrihost
+
+# Manual only: nothing is deployed when you push. Open Actions > "Deploy OLUDNAM to Afrihost" > Run workflow.
+# The CI workflow (syntax check + all tests) runs first and must pass. To roll back, enter an earlier
+# branch, tag or commit in "ref".
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch, tag or commit to deploy (leave empty for the latest main)'
+        required: false
+        default: ''
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: Checks and tests
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Build and deploy via FTP
+    runs-on: ubuntu-latest
+    needs: ci
+    environment: production
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref || 'main' }}
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, curl, pdo_mysql, gd
+          tools: composer
+
+      - name: Install production dependencies
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
+
+      - name: Stamp the build with the commit
+        run: git rev-parse HEAD > VERSION
+
+      - name: Deploy via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASS }}
+          local-dir: ./
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            .shots/**
+            docker-compose.yml
+            Dockerfile
+            tests/**
+            docs/**
+            bin/seed.php
+            bin/migrate.php
+            bin/hash-password.php
+            database/**
+            **/*.md
+            **/.env
+            **/.env.*
+            storage/documents/**
+            storage/logs/**
+            storage/cache/**
+            resources/*.png
+            resources/*.jpeg
+            resources/*.jpg
+            vendor/**/tests/**
+            vendor/**/Tests/**
+            vendor/**/.git*
+
+      - name: Smoke test the live site
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          expected=$(git rev-parse HEAD | cut -c1-12)
+          for i in $(seq 1 10); do
+            result=$(curl -fsS "${SITE_URL}/api/v1/public/health" || true)
+            echo "Attempt ${i}: ${result}"
+            if echo "${result}" | grep -q "\"version\":\"${expected}\""; then
+              echo "Live site is running ${expected}"
+              curl -fsS -o /dev/null "${SITE_URL}/" && curl -fsS -o /dev/null "${SITE_URL}/loans" && curl -fsS -o /dev/null "${SITE_URL}/login"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "The live site did not report the deployed version."
+          exit 1

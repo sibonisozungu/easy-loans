@@ -1,0 +1,11 @@
+.env
+/vendor/
+/storage/documents/*
+/storage/logs/*
+/storage/cache/*
+!/storage/**/.gitkeep
+.DS_Store
+Thumbs.db
+.shots/
+VERSION
+.test-out.txt

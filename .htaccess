@@ -1,0 +1,18 @@
+# Fallback for hosting where the document root cannot be set to public/.
+# Not used by Docker (its document root is already public/). Prefer pointing the domain at public/.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(app|config|database|resources|routes|storage|tests|vendor|bin|docs)(/|$) - [F,L]
+    RewriteRule ^\.(env|git) - [F,L]
+    # AutoSSL / Let's Encrypt validation files live in the document root, not in public/.
+    RewriteRule ^\.well-known/ - [L]
+    RewriteRule ^$ public/ [L]
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule (.*) public/$1 [L]
+</IfModule>
+
+<FilesMatch "\.(env|sql|md|json|lock|yml|log)$">
+    Require all denied
+</FilesMatch>

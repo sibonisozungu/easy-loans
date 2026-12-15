@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  # Runs on every push and pull request, and again before a manual deployment.
+  push:
+  pull_request:
+  workflow_call:
+
+jobs:
+  validate:
+    name: Validate PHP
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, curl, pdo_mysql, gd
+          tools: composer
+
+      - name: Check PHP syntax
+        run: |
+          errors=0
+          for file in $(find app routes resources config bin tests database public -name "*.php"); do
+            if ! php -l "$file" > /dev/null 2>&1; then
+              echo "SYNTAX ERROR: $file"
+              php -l "$file"
+              errors=$((errors + 1))
+            fi
+          done
+          if [ $errors -gt 0 ]; then
+            echo "Found $errors syntax error(s)."
+            exit 1
+          fi
+          echo "All PHP files passed the syntax check"
+
+      - name: Validate composer files
+        run: composer validate --no-check-publish --no-interaction
+
+  tests:
+    name: End-to-end tests (Docker)
+    runs-on: ubuntu-latest
+    needs: validate
+    timeout-minutes: 25
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, curl, pdo_mysql, gd
+          tools: composer
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Make storage writable for the container
+        run: chmod -R a+rwX storage
+
+      - name: Start the stack (web, MySQL, mock Google, mail catcher)
+        run: docker compose up -d --build
+
+      - name: Wait for the app
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/api/v1/public/health > /dev/null 2>&1; then
+              echo "App is up"; exit 0
+            fi
+            sleep 3
+          done
+          echo "App did not start"; docker compose logs --tail 80; exit 1
+
+      - name: Login, Google sign-in and I'm-not-a-robot tests
+        run: docker compose exec -T web php tests/auth_smoke.php
+
+      - name: Public website tests
+        run: docker compose exec -T web php tests/website_smoke.php
+
+      - name: Account, API, reminders and PDF tests
+        run: docker compose exec -T web php tests/account_flow.php
+
+      - name: Full loan lifecycle test
+        run: docker compose exec -T web php tests/loan_flow.php
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --tail 120 web
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v
