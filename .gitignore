@@ -3,6 +3,7 @@
 /storage/documents/*
 /storage/logs/*
 /storage/cache/*
+/storage/branding/*
 !/storage/**/.gitkeep
 .DS_Store
 Thumbs.db
