@@ -125,6 +125,11 @@
   .ob b { font-size: 10.5pt; font-weight: 600; }
   .ob small { display: block; color: var(--muted); font-size: 9pt; line-height: 1.45; margin-top: 1mm; }
   .note { color: var(--muted); font-size: 8pt; line-height: 1.5; margin-top: 6mm; }
+  /* Gradient text (background-clip: text) drops words that wrap when Chrome prints to PDF, so print uses solid colours. */
+  @media print {
+    h1 em, h2 em, .brand .name b { background: none !important; -webkit-background-clip: border-box !important; color: #D98BF0 !important; }
+    .light h2 em, .light .brand .name b { color: var(--primary) !important; }
+  }
 </style>
 </head>
 <body>
