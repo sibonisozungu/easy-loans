@@ -68,6 +68,12 @@ function brand_url(string $file): string
     return '/brand/' . $file . '?v=' . \App\Services\BrandingImages::version();
 }
 
+/** URL of the generated brand colour stylesheet; the hash changes when the colour changes. */
+function theme_url(): string
+{
+    return '/brand/theme.css?v=' . substr(md5(\App\Services\Theme::css()), 0, 10);
+}
+
 /** Inline stroke icon (24x24). Unknown names render nothing. */
 function icon(string $name, string $class = 'icon'): string
 {

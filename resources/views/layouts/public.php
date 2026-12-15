@@ -32,7 +32,7 @@ $nav = [
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap">
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
-<style><?= \App\Services\Theme::css() ?></style>
+<link rel="stylesheet" href="<?= e(theme_url()) ?>">
     <script src="<?= e(asset('js/theme.js')) ?>"></script>
 </head>
 <body class="site<?= $darkTop ? ' has-hero' : '' ?>">
