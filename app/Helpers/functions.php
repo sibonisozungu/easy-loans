@@ -51,7 +51,10 @@ function company(string $key): ?string
         }
         return $digits[0] === '0' ? '+27' . substr($digits, 1) : '+' . $digits;
     }
-    $v = config_file('company')[$key] ?? null;
+    $v = \App\Services\Settings::get($key);
+    if (!is_string($v) || trim($v) === '') {
+        $v = config_file('company')[$key] ?? null;
+    }
     if ($key === 'whatsapp' && $v !== null) {
         $v = preg_replace('/\D+/', '', (string) $v);
     }
