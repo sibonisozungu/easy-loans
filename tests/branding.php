@@ -235,6 +235,38 @@ check('palette has the light and dark variable maps', isset($p['light']['--blue'
 check('link colours reach 4.5:1 on their surface', Theme::contrast($p['light']['--link'], '#ffffff') >= 4.5 && Theme::contrast($p['dark']['--link'], $p['dark']['--surface']) >= 4.5);
 check('Theme::css() sets :root and dark variables', str_contains(Theme::css(), ':root{--blue:#abcdef;') && str_contains(Theme::css(), 'html[data-theme="dark"]{'));
 
+echo "Brand applied everywhere\n";
+$r = save($admin, $base, fields(['brand_color' => '#7a1fa2']), $png);
+Settings::reload();
+check('colour saved for the applied checks', Theme::color() === '#7a1fa2', Theme::color());
+$home = $anon->get($base . '/');
+check('website <style> sets --blue to the saved colour', has($home, '<style>:root{--blue:#7a1fa2;') && has($home, 'html[data-theme="dark"]{'));
+check('website uses versioned /brand/ logo, favicon and og image', has($home, '/brand/logo.png?v=') && has($home, '/brand/favicon.png?v=') && has($home, '/brand/apple-touch-icon.png?v=') && has($home, '/brand/og-image.png?v='));
+check('website no longer links the default logo file', !has($home, '/assets/images/logo.png'));
+$ver = BrandingImages::version();
+check('asset URLs carry the current version', has($home, '/brand/logo.png?v=' . $ver));
+check('theme-color meta follows the brand', preg_match('/<meta name="theme-color" content="#[0-9a-f]{6}">/', $home['body']) === 1 && !has($home, 'content="#071a3d"'));
+$portal = $admin->get($base . '/admin');
+check('portal <style> sets --blue to the saved colour', $portal['status'] === 200 && has($portal, '<style>:root{--blue:#7a1fa2;') && has($portal, '/brand/logo.png?v='));
+check('JSON-LD carries the saved name and logo', has($home, '"name":"Acme Credit (Pty) Ltd"') && has($home, '"logo":"') && has($home, '/brand/logo.png?v='));
+check('og:image points at the brand og image', preg_match('~og:image" content="[^"]*/brand/og-image\.png\?v=~', $home['body']) === 1);
+$mail = \App\Services\EmailTemplate::render(['heading' => 'Hello', 'paragraphs' => ['Body text.'], 'button' => ['label' => 'Open', 'url' => 'https://example.com/x']]);
+check('email HTML uses the saved colour', str_contains($mail['html'], '#7a1fa2'));
+check('email HTML has no hard-coded default colours', !str_contains($mail['html'], '#0a7cff') && !str_contains($mail['html'], '#071a3d') && !str_contains($mail['html'], '#0a64d6'));
+check('email shows the saved short name', str_contains($mail['html'], 'Acme Credit'));
+check('email logo is the uploaded email-logo.png', realpath(\App\Services\EmailTemplate::logoPath()) === realpath($dir . '/email-logo.png'));
+if (\App\Services\AgreementPdf::available()) {
+    $pdf = \App\Services\AgreementPdf::render(['body_html' => '<h2>Agreement</h2><p>Terms.</p>', 'accepted_name' => 'Test Person', 'accepted_at' => date('Y-m-d H:i:s'), 'accepted_ip' => '127.0.0.1', 'reference' => 'TEST-1']);
+    check('agreement PDF renders with the uploaded logo', str_starts_with($pdf, '%PDF') && strlen($pdf) > 1000);
+    check('agreement PDF embeds the logo image', str_contains($pdf, '/Subtype /Image'));
+} else {
+    check('agreement PDF renderer available', false, 'dompdf missing');
+}
+foreach (glob($dir . '/*') ?: [] as $f) {
+    @unlink($f);
+}
+$def = $anon->get($base . '/brand/logo.png');
+check('without an upload /brand/logo.png serves the default set', $def['status'] === 200 && $def['body'] === file_get_contents(BASE_PATH . '/public/assets/images/logo.png'));
 cleanup();
 foreach (glob($tmp . '/*') ?: [] as $f) {
     @unlink($f);
