@@ -275,6 +275,9 @@ a.card, .card.hover:hover, .grid > .card:hover { transform: translateY(-4px); bo
 /* Forms */
 .form-group { margin-bottom: 16px; }
 .form-group label, .form-label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; color: var(--heading); }
+.form-fieldset { border: 0; padding: 0; min-width: 0; }
+.form-fieldset legend { padding: 0; }
+.form-fieldset label { font-weight: 500; }
 .form-control { width: 100%; font: inherit; padding: 12px 14px; border: 1px solid var(--gray-300); border-radius: var(--radius); background: var(--surface); color: var(--text); transition: border-color .15s, box-shadow .15s; }
 .form-control:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px var(--brand-ring); }
 textarea.form-control { min-height: 140px; resize: vertical; }

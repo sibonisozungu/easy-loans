@@ -71,7 +71,7 @@ function fields(array $over = []): array
         'name' => 'Acme Credit (Pty) Ltd', 'short_name' => 'Acme Credit', 'tagline' => 'Credit for Acme.', 'subtitle' => '',
         'email' => 'hello@acme.test', 'phone' => '082 123 4567', 'whatsapp' => '27821234567', 'website' => 'https://www.acme.test/',
         'address' => '1 Main Road, Cape Town', 'registration_number' => '2020/123456/07', 'ncr_number' => 'NCRCP9999',
-        'show_map' => '1', 'brand_color' => Theme::color(),
+        'show_map' => '1', 'brand_color_mode' => 'manual', 'brand_color' => Theme::color(),
     ], $over);
 }
 function save(Browser $b, string $base, array $data, ?string $file = null, string $type = 'image/png', ?string $name = null): array
@@ -142,6 +142,9 @@ $r = save($admin, $base, fields(['brand_color' => 'red']));
 check('invalid colour is rejected', has($r, 'brand colour') && Settings::get('brand_color') === null);
 $r = save($admin, $base, fields(['brand_color' => '#12345']));
 check('short hex colour is rejected', has($r, 'brand colour') && Settings::get('brand_color') === null);
+$r = save($admin, $base, fields(['brand_color_mode' => 'logo']));
+check('logo mode with no logo yet saves and keeps the default colour', has($r, 'Company and branding saved') && Theme::color() === Theme::DEFAULT_COLOR && Theme::colorMode() === 'logo' && files_in($dir) === []);
+cleanup();
 
 echo "Settings save and company() override\n";
 $before = (int) $pdo->query('SELECT COUNT(*) FROM audit_logs WHERE action = "settings.branding"')->fetchColumn();
@@ -177,7 +180,7 @@ save($admin, $base, fields());
 
 echo "Logo upload (PNG)\n";
 $png = make_png($tmp . '/logo-in.png', 1000, 400, [128, 0, 192]);
-$r = save($admin, $base, fields(), $png);
+$r = save($admin, $base, fields(['brand_color_mode' => 'logo']), $png);
 check('valid PNG upload succeeds', $r['status'] === 200 && has($r, 'Company and branding saved'));
 $expect = ['logo.png' => [420, 168], 'email-logo.png' => [160, 64], 'favicon.png' => [64, 64], 'apple-touch-icon.png' => [180, 180], 'og-image.png' => [1200, 630]];
 foreach ($expect as $name => [$w, $h]) {
@@ -203,7 +206,7 @@ check('admin page previews the uploaded logo', has($page, '/brand/logo.png?v=' .
 echo "Logo upload (JPG with trailing code)\n";
 $jpg = make_jpg($tmp . '/logo-in.jpg', 600, 300);
 file_put_contents($jpg, "\n<?php system('id'); ?>", FILE_APPEND);
-$r = save($admin, $base, fields(['brand_color' => Theme::color()]), $jpg, 'image/jpeg', 'logo.jpg');
+$r = save($admin, $base, fields(['brand_color_mode' => 'logo']), $jpg, 'image/jpeg', 'logo.jpg');
 check('JPG upload succeeds', has($r, 'Company and branding saved'));
 $leak = false;
 foreach (files_in($dir) as $f) {
@@ -227,13 +230,30 @@ Settings::reload();
 check('explicit colour wins over the logo colour', Theme::color() === '#abcdef', Theme::color());
 check('failed save keeps the old files', count(files_in($dir)) === 5);
 $page = $admin->get($base . '/admin/branding');
+check('manual mode is selected and the picker is enabled', has($page, 'value="manual" checked') && !has($page, 'data-brand-picker disabled'));
+echo "Colour from the logo\n";
+$r = save($admin, $base, fields(['brand_color_mode' => 'logo', 'brand_color' => 'not-a-colour']));
+Settings::reload();
+check('logo mode ignores the colour field and re-reads the saved logo', has($r, 'Company and branding saved') && Theme::color() === BrandingImages::logoColor() && Theme::color() !== '#abcdef', Theme::color());
+check('logo mode is saved', Theme::colorMode() === 'logo');
+$page = $admin->get($base . '/admin/branding');
+check('logo mode is selected and the picker is locked', has($page, 'value="logo" checked') && has($page, 'data-brand-picker disabled') && has($page, 'data-brand-hex disabled'));
+$logoColour = Theme::color();
+$grey = make_png($tmp . '/grey.png', 400, 200, [128, 128, 128]);
+$r = save($admin, $base, fields(['brand_color_mode' => 'logo']), $grey);
+Settings::reload();
+check('a logo with no clear colour keeps the old colour and warns', has($r, 'No clear colour could be found in the new logo') && Theme::color() === $logoColour, Theme::color());
+check('  and switches to manual', Theme::colorMode() === 'manual');
+$r = save($admin, $base, fields(['brand_color_mode' => 'logo']));
+check('logo mode without a clear logo colour is refused', has($r, 'No clear colour could be found in your logo') && Theme::colorMode() === 'manual');
+$page = $admin->get($base . '/admin/branding');
 check('page shows contrast ratios', has($page, '(passes)') || has($page, '(too low)'));
 check('contrast black on white is 21.0', abs(Theme::contrast('#000000', '#ffffff') - 21.0) < 0.01);
 check('contrast of identical colours is 1.0', abs(Theme::contrast('#336699', '#336699') - 1.0) < 0.001);
 $p = Theme::palette('#0a7cff');
 check('palette has the light and dark variable maps', isset($p['light']['--blue'], $p['light']['--blue-hover'], $p['light']['--link'], $p['dark']['--surface'], $p['dark']['--link']) && $p['light']['--blue'] === '#0a7cff');
 check('link colours reach 4.5:1 on their surface', Theme::contrast($p['light']['--link'], '#ffffff') >= 4.5 && Theme::contrast($p['dark']['--link'], $p['dark']['--surface']) >= 4.5);
-check('Theme::css() sets :root and dark variables', str_contains(Theme::css(), ':root{--blue:#abcdef;') && str_contains(Theme::css(), 'html[data-theme="dark"]{'));
+check('Theme::css() sets :root and dark variables', str_contains(Theme::css(), ':root{--blue:' . Theme::color() . ';') && str_contains(Theme::css(), 'html[data-theme="dark"]{'));
 
 echo "Brand applied everywhere\n";
 $r = save($admin, $base, fields(['brand_color' => '#7a1fa2']), $png);

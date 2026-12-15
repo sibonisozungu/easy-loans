@@ -99,6 +99,7 @@ final class AdminController extends Controller
         }
         $values['show_map'] = Settings::get('show_map', '1') === '0' ? '0' : '1';
         $values['brand_color'] = Theme::color();
+        $values['brand_color_mode'] = Theme::colorMode();
         return $this->view('admin/branding', [
             'title' => 'Company and branding', 'values' => array_merge($values, Session::pullOld()), 'hasLogo' => BrandingImages::exists(),
         ]);
@@ -135,11 +136,13 @@ final class AdminController extends Controller
             $errors[] = 'The website, phone or WhatsApp value is too long.';
         }
         $new['show_map'] = $r->input('show_map') === '1' ? '1' : '0';
+        $mode = $r->input('brand_color_mode') === 'logo' ? 'logo' : 'manual';
+        $new['brand_color_mode'] = $mode;
         $color = strtolower($r->input('brand_color'));
-        if (!preg_match('/^#[0-9a-f]{6}$/', $color)) {
+        if ($mode === 'manual' && !preg_match('/^#[0-9a-f]{6}$/', $color)) {
             $errors[] = 'The brand colour must look like #0a7cff.';
         }
-        $new['brand_color'] = $color;
+        $new['brand_color'] = $mode === 'manual' ? $color : Theme::color();
 
         $file = $_FILES['logo'] ?? [];
         $uploaded = $file !== [] && (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
@@ -152,27 +155,47 @@ final class AdminController extends Controller
                 $errors[] = $logoError;
             }
         }
+        $logoColor = null;
+        // With no logo yet, logo mode keeps the current colour until a logo is uploaded.
+        if ($mode === 'logo' && !$uploaded && BrandingImages::exists()) {
+            if (($logoColor = BrandingImages::logoColor()) === null) {
+                $errors[] = 'No clear colour could be found in your logo. Choose the colour yourself.';
+            }
+        }
         if ($errors) {
             Session::old(array_diff_key($r->post, ['_csrf' => 1]));
             return $this->fail($back, $errors);
         }
 
         $previousColor = Theme::color();
+        $previousMode = Theme::colorMode();
+        $noLogoColor = false;
         if ($uploaded) {
             try {
-                $suggested = BrandingImages::process($file);
+                $logoColor = BrandingImages::process($file);
             } catch (\RuntimeException $e) {
                 return $this->fail($back, $e->getMessage());
             }
-            if ($suggested !== null && $color === $previousColor) {
-                $new['brand_color'] = $suggested;
+            $noLogoColor = $mode === 'logo' && $logoColor === null;
+        }
+        if ($mode === 'logo') {
+            if ($logoColor !== null) {
+                $new['brand_color'] = $logoColor;
+            } elseif ($uploaded) {
+                // The new logo has no clear colour: keep the current colour and switch to manual.
+                $new['brand_color_mode'] = 'manual';
             }
         }
 
         $changed = [];
         $pairs = [];
         foreach ($new as $k => $v) {
-            $before = $k === 'show_map' ? (Settings::get('show_map', '1') === '0' ? '0' : '1') : ($k === 'brand_color' ? $previousColor : (string) company($k));
+            $before = match ($k) {
+                'show_map' => Settings::get('show_map', '1') === '0' ? '0' : '1',
+                'brand_color' => $previousColor,
+                'brand_color_mode' => $previousMode,
+                default => (string) company($k),
+            };
             if ($v !== $before) {
                 $changed[] = $k;
             }
@@ -181,6 +204,9 @@ final class AdminController extends Controller
         Settings::set($pairs, (int) $u['id']);
         AuditLogger::log((int) $u['id'], 'settings.branding', 'settings', null, ['changed' => $changed, 'logo_uploaded' => $uploaded]);
         $this->flash('success', 'Company and branding saved.');
+        if ($noLogoColor) {
+            $this->flash('warning', 'No clear colour could be found in the new logo, so the brand colour did not change. Choose it yourself below.');
+        }
         return $this->redirect($back);
     }
 

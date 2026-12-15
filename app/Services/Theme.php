@@ -14,6 +14,15 @@ final class Theme
         return is_string($c) && preg_match('/^#[0-9a-f]{6}$/i', $c) ? strtolower($c) : self::DEFAULT_COLOR;
     }
 
+    /** 'logo' (colour picked from the logo) or 'manual'. Installs that saved a colour before this option stay manual. */
+    public static function colorMode(): string
+    {
+        $m = Settings::get('brand_color_mode');
+        if ($m === 'logo' || $m === 'manual') {
+            return $m;
+        }
+        return Settings::get('brand_color') === null ? 'logo' : 'manual';
+    }
     /** WCAG contrast ratio between two #rrggbb colours (1.0 to 21.0). */
     public static function contrast(string $hexA, string $hexB): float
     {

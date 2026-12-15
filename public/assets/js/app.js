@@ -261,6 +261,19 @@
             brandBox.querySelector('[data-contrast-navy]').textContent = label(n);
             brandBox.querySelector('[data-contrast-warning]').hidden = Math.max(w, n) >= 4.5;
         };
+        // "Pick from the logo" locks the colour inputs; "Choose myself" unlocks them.
+        var modeBox = document.querySelector('[data-brand-mode]');
+        if (modeBox) {
+            var setMode = function () {
+                var checked = modeBox.querySelector('input[name="brand_color_mode"]:checked');
+                var logo = checked && checked.value === 'logo';
+                brandPick.disabled = logo;
+                brandHex.disabled = logo;
+                modeBox.querySelectorAll('[data-mode-hint]').forEach(function (h) { h.hidden = h.getAttribute('data-mode-hint') !== (logo ? 'logo' : 'manual'); });
+            };
+            modeBox.addEventListener('change', setMode);
+            setMode();
+        }
         brandPick.addEventListener('input', function () { brandHex.value = brandPick.value; update(brandPick.value); });
         brandHex.addEventListener('input', function () {
             if (/^#[0-9a-fA-F]{6}$/.test(brandHex.value)) { brandPick.value = brandHex.value; }

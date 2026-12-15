@@ -135,6 +135,13 @@ final class BrandingImages
         return sprintf('#%02x%02x%02x', intdiv($top[1], $top[0]), intdiv($top[2], $top[0]), intdiv($top[3], $top[0]));
     }
 
+    /** Brand colour picked from the saved logo, or null when there is no logo or no clear colour in it. */
+    public static function logoColor(): ?string
+    {
+        $p = self::path('logo.png');
+        $img = $p !== null ? @imagecreatefrompng($p) : false;
+        return $img instanceof \GdImage ? self::dominantColor($img) : null;
+    }
     /** Full path of a generated file, or null when it has not been generated. */
     public static function path(string $name): ?string
     {

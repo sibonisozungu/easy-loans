@@ -4,6 +4,7 @@ use App\Services\Theme;
 
 /** @var array $values @var bool $hasLogo */
 $color = (string) $values['brand_color'];
+$logoMode = ($values['brand_color_mode'] ?? 'logo') === 'logo';
 $white = Theme::contrast('#ffffff', $color);
 $navy = Theme::contrast(Theme::NAVY_TEXT, $color);
 $fmt = static fn (float $n): string => number_format($n, 1) . ':1 ' . ($n >= 4.5 ? '(passes)' : '(too low)');
@@ -36,13 +37,17 @@ $fmt = static fn (float $n): string => number_format($n, 1) . ':1 ' . ($n >= 4.5
     </div>
     <div class="form-group"><label for="b-logo">Upload a new logo</label><input class="form-control" id="b-logo" name="logo" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg">
         <div class="form-hint">PNG or JPG, up to 2 MB, between 64 and 4000 pixels on each side. A transparent PNG works best. We create the header logo, email logo, favicon, phone icon and sharing image from it.</div></div>
-    <div class="form-group"><label for="b-color">Brand colour</label>
+    <fieldset class="form-group form-fieldset" data-brand-mode>
+        <legend class="form-label">Brand colour</legend>
+        <label><input type="radio" name="brand_color_mode" value="logo"<?= $logoMode ? ' checked' : '' ?>> Pick the colour from the logo</label>
+        <label><input type="radio" name="brand_color_mode" value="manual"<?= $logoMode ? '' : ' checked' ?>> Choose the colour myself</label>
         <div class="actions">
-            <input id="b-color" name="brand_color_picker" type="color" value="<?= e($color) ?>" aria-label="Pick brand colour" data-brand-picker>
-            <input class="form-control form-inline" name="brand_color" value="<?= e($color) ?>" maxlength="7" pattern="#[0-9a-fA-F]{6}" aria-label="Brand colour hex" data-brand-hex>
+            <input id="b-color" name="brand_color_picker" type="color" value="<?= e($color) ?>" aria-label="Pick brand colour" data-brand-picker<?= $logoMode ? ' disabled' : '' ?>>
+            <input class="form-control form-inline" name="brand_color" value="<?= e($color) ?>" maxlength="7" pattern="#[0-9a-fA-F]{6}" aria-label="Brand colour hex" data-brand-hex<?= $logoMode ? ' disabled' : '' ?>>
         </div>
-        <div class="form-hint">When you upload a logo and leave the colour as it is, the colour is picked from the logo. Change it here at any time.</div>
-    </div>
+        <div class="form-hint" data-mode-hint="logo"<?= $logoMode ? '' : ' hidden' ?>><?= $hasLogo ? 'The colour is taken from your logo, and again each time you upload a new one. The colour shown is the current one.' : 'The colour will be taken from the logo you upload. Until then the default colour is used.' ?></div>
+        <div class="form-hint" data-mode-hint="manual"<?= $logoMode ? ' hidden' : '' ?>>This colour stays the same when you upload a new logo.</div>
+    </fieldset>
     <div class="alert alert-info" data-brand-contrast>
         <strong>Readability of this colour</strong><br>
         White text on the colour: <span data-contrast-white><?= e($fmt($white)) ?></span><br>
