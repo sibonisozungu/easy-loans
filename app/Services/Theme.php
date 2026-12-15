@@ -40,6 +40,11 @@ final class Theme
             '--heading' => self::fromHsl($h, min($s, 0.6), 0.14),
             '--link' => self::reach($hex, $lightSurface, -1),
             '--brand-ring' => self::rgba($hex, 0.35),
+            '--brand-tint' => self::rgba($hex, 0.35),
+            '--brand-tint-border' => self::rgba($hex, 0.3),
+            '--brand-wash' => self::rgba($hex, 0.12),
+            '--brand-shadow' => self::rgba($hex, 0.6),
+            '--brand-shadow-strong' => self::rgba($hex, 0.8),
         ];
         $dark = [
             '--bg' => self::fromHsl($h, 0.5, 0.07),

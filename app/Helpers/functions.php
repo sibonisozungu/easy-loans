@@ -62,6 +62,12 @@ function company(string $key): ?string
     return $v === '' ? null : $v;
 }
 
+/** URL of a branding image served by /brand, versioned so a new upload shows at once. */
+function brand_url(string $file): string
+{
+    return '/brand/' . $file . '?v=' . \App\Services\BrandingImages::version();
+}
+
 /** Inline stroke icon (24x24). Unknown names render nothing. */
 function icon(string $name, string $class = 'icon'): string
 {

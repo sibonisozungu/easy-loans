@@ -20,18 +20,19 @@ $nav = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title><?= e($pageTitle) ?><?= str_contains($pageTitle, company('short_name')) ? '' : ' | ' . e(company('name')) ?></title>
-    <meta name="theme-color" content="#071a3d">
+    <meta name="theme-color" content="<?= e(\App\Services\Theme::email()['navy']) ?>">
     <?php if (!empty($seo)): ?>
         <?= seo_head($seo) ?>
     <?php else: ?>
         <meta name="robots" content="noindex, nofollow, noarchive">
     <?php endif; ?>
-    <link rel="icon" type="image/png" href="<?= e(asset('images/favicon.png')) ?>">
-    <link rel="apple-touch-icon" href="<?= e(asset('images/apple-touch-icon.png')) ?>">
+    <link rel="icon" type="image/png" href="<?= e(brand_url('favicon.png')) ?>">
+    <link rel="apple-touch-icon" href="<?= e(brand_url('apple-touch-icon.png')) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap">
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
+<style><?= \App\Services\Theme::css() ?></style>
     <script src="<?= e(asset('js/theme.js')) ?>"></script>
 </head>
 <body class="site<?= $darkTop ? ' has-hero' : '' ?>">
@@ -40,7 +41,7 @@ $nav = [
 <header class="site-header<?= $darkTop ? ' over-hero' : '' ?>" id="siteHeader">
     <div class="container header-inner">
         <a href="/" class="brand" aria-label="<?= e(company('name')) ?> home">
-            <img class="brand-logo" src="<?= e(asset('images/logo.png')) ?>" alt="" width="42" height="42">
+            <img class="brand-logo" src="<?= e(brand_url('logo.png')) ?>" alt="" height="42">
             <span class="brand-text"><strong><?= e(company('short_name')) ?></strong><?php if (company('subtitle')): ?><small><?= e(company('subtitle')) ?></small><?php endif; ?></span>
         </a>
         <nav class="site-nav" id="siteNav" aria-label="Main navigation">
@@ -84,7 +85,7 @@ $nav = [
     <div class="container footer-grid">
         <div>
             <div class="brand brand-light">
-                <img class="brand-logo" src="<?= e(asset('images/logo.png')) ?>" alt="" width="42" height="42">
+                <img class="brand-logo" src="<?= e(brand_url('logo.png')) ?>" alt="" height="42">
                 <span class="brand-text"><strong><?= e(company('short_name')) ?></strong><?php if (company('subtitle')): ?><small><?= e(company('subtitle')) ?></small><?php endif; ?></span>
             </div>
             <p class="footer-about">Finance solutions designed to support your personal ambitions and business goals.</p>

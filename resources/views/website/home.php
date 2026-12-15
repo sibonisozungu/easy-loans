@@ -76,7 +76,7 @@
             <p><a href="/how-it-works" class="btn btn-primary">See how it works <?= icon('arrow') ?></a></p>
         </div>
         <div class="emblem">
-            <img class="emblem-logo" src="<?= e(asset('images/logo.png')) ?>" alt="<?= e(company('name')) ?> logo" width="120" height="120">
+            <img class="emblem-logo" src="<?= e(brand_url('logo.png')) ?>" alt="<?= e(company('name')) ?> logo" width="120" height="120">
             <strong><?= e(company('tagline')) ?></strong>
             <div class="stats">
                 <div class="stat"><div class="stat-value"><span data-count="4">4</span></div><div class="stat-label">Loan solutions</div></div>

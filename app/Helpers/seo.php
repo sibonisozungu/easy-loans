@@ -35,7 +35,7 @@ function seo_head(array $o): string
     $out .= '<meta property="og:title" content="' . e($title) . '">' . "\n";
     $out .= '<meta property="og:description" content="' . e($desc) . '">' . "\n";
     $out .= '<meta property="og:url" content="' . e($url) . '">' . "\n";
-    $img = seo_url('assets/images/og-image.png');
+    $img = seo_url(brand_url('og-image.png'));
     $out .= '<meta property="og:image" content="' . e($img) . '">' . "\n";
     $out .= '<meta property="og:image:width" content="1200">' . "\n";
     $out .= '<meta property="og:image:height" content="630">' . "\n";
@@ -59,14 +59,16 @@ function seo_organization(): array
         '@id' => seo_url('#organization'),
         'name' => company('name'),
         'url' => seo_url(),
-        'slogan' => company('tagline'),
-        'email' => company('email'),
-        'telephone' => company('phone_e164'),
+        'logo' => seo_url(brand_url('logo.png')),
         'areaServed' => 'ZA',
     ];
+    foreach (['slogan' => company('tagline'), 'email' => company('email'), 'telephone' => company('phone_e164')] as $k => $v) {
+        if ($v) {
+            $org[$k] = $v;
+        }
+    }
     if (company('address')) {
-        $p = config_file('company')['address_parts'];
-        $org['address'] = ['@type' => 'PostalAddress', 'streetAddress' => $p['street'], 'addressLocality' => $p['locality'], 'addressRegion' => $p['region'], 'postalCode' => $p['postal_code'], 'addressCountry' => $p['country']];
+        $org['address'] = ['@type' => 'PostalAddress', 'streetAddress' => company('address'), 'addressCountry' => 'ZA'];
     }
     return $org;
 }

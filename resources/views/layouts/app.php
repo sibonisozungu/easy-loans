@@ -35,14 +35,15 @@ $menu = $menus[$role] ?? [];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow, noarchive">
-    <meta name="theme-color" content="#0b2545">
+    <meta name="theme-color" content="<?= e(\App\Services\Theme::email()['navy']) ?>">
     <title><?= e($title ?? 'Dashboard') ?> | <?= e(company('short_name')) ?></title>
-    <link rel="icon" type="image/png" href="<?= e(asset('images/favicon.png')) ?>">
-    <link rel="apple-touch-icon" href="<?= e(asset('images/apple-touch-icon.png')) ?>">
+    <link rel="icon" type="image/png" href="<?= e(brand_url('favicon.png')) ?>">
+    <link rel="apple-touch-icon" href="<?= e(brand_url('apple-touch-icon.png')) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
+<style><?= \App\Services\Theme::css() ?></style>
     <script src="<?= e(asset('js/theme.js')) ?>"></script>
 </head>
 <body class="portal">
@@ -58,7 +59,7 @@ $menu = $menus[$role] ?? [];
     <aside class="sidebar" id="sidebar" aria-label="Portal navigation">
         <div class="sidebar-brand">
             <a href="/portal" class="brand brand-light">
-                <img class="brand-logo" src="<?= e(asset('images/logo.png')) ?>" alt="" width="42" height="42">
+                <img class="brand-logo" src="<?= e(brand_url('logo.png')) ?>" alt="" height="42">
                 <span class="brand-text"><strong><?= e(company('short_name')) ?></strong><small><?= e(ucfirst($role)) ?> portal</small></span>
             </a>
             <button class="sidebar-close" type="button" aria-label="Close menu" data-sidebar-toggle><?= icon('x') ?></button>

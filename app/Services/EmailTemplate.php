@@ -31,6 +31,7 @@ final class EmailTemplate
         $site = 'https://' . $website;
         $address = company('address');
         $ncr = company('ncr_number');
+        $t = Theme::email();
         $logo = is_file(self::logoPath());
 
         $font = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -43,11 +44,11 @@ final class EmailTemplate
         if (!empty($c['button'])) {
             $b = $c['button'];
             $button = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px;"><tr>'
-                . '<td align="center" bgcolor="#0a7cff" style="border-radius:10px;background:#0a7cff;">'
+                . '<td align="center" bgcolor="' . $t['accent'] . '" style="border-radius:10px;background:' . $t['accent'] . ';">'
                 . '<a href="' . $e($b['url']) . '" target="_blank" style="display:inline-block;padding:14px 30px;font-family:' . $font . ';font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px;">' . $e($b['label']) . '</a>'
                 . '</td></tr></table>'
                 . '<p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#64748b;">If the button does not work, copy this link into your browser:<br>'
-                . '<a href="' . $e($b['url']) . '" target="_blank" style="color:#0a64d6;word-break:break-all;">' . $e($b['url']) . '</a></p>';
+                . '<a href="' . $e($b['url']) . '" target="_blank" style="color:' . $t['link'] . ';word-break:break-all;">' . $e($b['url']) . '</a></p>';
         }
 
         $facts = '';
@@ -65,7 +66,7 @@ final class EmailTemplate
         $pre = $e($c['preheader'] ?? $c['heading']);
 
         $brandText = '<td valign="middle" style="font-family:' . $font . ';">'
-            . '<div style="font-size:21px;font-weight:800;letter-spacing:2px;color:#071a3d;line-height:1.1;">' . $e((string) company('short_name')) . '</div>'
+            . '<div style="font-size:21px;font-weight:800;letter-spacing:2px;color:' . $t['navy'] . ';line-height:1.1;">' . $e((string) company('short_name')) . '</div>'
             . (company('subtitle') ? '<div style="font-size:12px;letter-spacing:1px;color:#64748b;line-height:1.4;">' . $e((string) company('subtitle')) . '</div>' : '') . '</td>';
         $logoCell = '';
         if ($logo) {
@@ -75,7 +76,7 @@ final class EmailTemplate
             $lh = max(1, (int) round($size[1] * $scale));
             $logoCell = '<td valign="middle" width="' . ($lw + 12) . '" style="padding-right:12px;"><img src="cid:' . self::LOGO_CID . '" width="' . $lw . '" height="' . $lh . '" alt="" style="display:block;border:0;width:' . $lw . 'px;height:' . $lh . 'px;"></td>';
         }
-        $linkStyle = 'color:#7fd6ff;text-decoration:none;';
+        $linkStyle = 'color:' . $t['light'] . ';text-decoration:none;';
         $contactParts = [];
         if ($email !== '') {
             $contactParts[] = '<a href="mailto:' . $e($email) . '" style="' . $linkStyle . '">' . $e($email) . '</a>';
@@ -97,21 +98,21 @@ final class EmailTemplate
             . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f1f5f9" style="background:#f1f5f9;"><tr><td align="center" style="padding:28px 12px;">'
             . '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">'
             // accent bar
-            . '<tr><td height="5" bgcolor="#0a7cff" style="height:5px;line-height:5px;font-size:0;background:#0a7cff;border-radius:14px 14px 0 0;">&nbsp;</td></tr>'
+            . '<tr><td height="5" bgcolor="' . $t['accent'] . '" style="height:5px;line-height:5px;font-size:0;background:' . $t['accent'] . ';border-radius:14px 14px 0 0;">&nbsp;</td></tr>'
             // header
             . '<tr><td bgcolor="#ffffff" style="background:#ffffff;padding:22px 32px;border-left:1px solid #e2e8f0;border-right:1px solid #e2e8f0;">'
             . '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>' . $logoCell . $brandText . '</tr></table></td></tr>'
             // body card
             . '<tr><td bgcolor="#ffffff" style="background:#ffffff;padding:8px 32px 30px;border-left:1px solid #e2e8f0;border-right:1px solid #e2e8f0;font-family:' . $font . ';">'
-            . '<h1 style="margin:0 0 18px;font-size:26px;line-height:1.25;font-weight:800;color:#071a3d;">' . $e($c['heading']) . '</h1>'
+            . '<h1 style="margin:0 0 18px;font-size:26px;line-height:1.25;font-weight:800;color:' . $t['navy'] . ';">' . $e($c['heading']) . '</h1>'
             . $greeting . $paras . $facts . $button . $note
             . '</td></tr>'
             // footer
-            . '<tr><td bgcolor="#071a3d" style="background:#071a3d;padding:24px 32px;border-radius:0 0 14px 14px;font-family:' . $font . ';font-size:13px;line-height:1.6;color:#b6c4dc;">'
+            . '<tr><td bgcolor="' . $t['navy'] . '" style="background:' . $t['navy'] . ';padding:24px 32px;border-radius:0 0 14px 14px;font-family:' . $font . ';font-size:13px;line-height:1.6;color:#b6c4dc;">'
             . '<div style="font-size:14px;font-weight:700;color:#ffffff;">' . $e($name) . '</div>'
-            . '<div style="color:#7fd6ff;font-style:italic;margin-bottom:10px;">' . $e((string) company('tagline')) . '</div>'
+            . '<div style="color:' . $t['light'] . ';font-style:italic;margin-bottom:10px;">' . $e((string) company('tagline')) . '</div>'
             . $contact . $addrLine . $ncrLine
-            . '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #1e3a6b;font-size:12px;color:#8fa3c4;">'
+            . '<div style="margin-top:14px;padding-top:12px;border-top:1px solid ' . $t['border'] . ';font-size:12px;color:#8fa3c4;">'
             . 'You received this email because of activity on your ' . $e((string) company('short_name')) . ' account or enquiry. For your safety, never send ID numbers, bank details or documents by email: upload them in your secure portal.'
             . '</div></td></tr>'
             . '</table></td></tr></table></body></html>';
@@ -164,7 +165,7 @@ final class EmailTemplate
 
     public static function logoPath(): string
     {
-        return (defined('PUBLIC_PATH') ? PUBLIC_PATH : BASE_PATH . '/public') . '/assets/images/email-logo.png';
+        return BrandingImages::path('email-logo.png') ?? (defined('PUBLIC_PATH') ? PUBLIC_PATH : BASE_PATH . '/public') . '/assets/images/email-logo.png';
     }
 
     public static function appUrl(string $path = ''): string
