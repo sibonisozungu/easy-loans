@@ -11,7 +11,10 @@ use App\Core\Session;
 use App\Repositories\UserRepository;
 use App\Services\ApplicationService;
 use App\Services\AuditLogger;
+use App\Services\BrandingImages;
 use App\Services\ChangeControl;
+use App\Services\Settings;
+use App\Services\Theme;
 use App\Services\ProfileService;
 use App\Validators\ProductValidator;
 
@@ -82,6 +85,105 @@ final class AdminController extends Controller
         $this->flash('success', $p['name'] . ' saved' . ($v['values']['is_active'] ? ' and open for applications.' : ' (not open for applications).'));
         return $this->redirect('/admin/products');
     }
+    /** Text settings: key => [label, max length]. */
+    private const BRANDING_TEXT = [
+        'name' => ['Legal name', 120], 'short_name' => ['Short name', 40], 'tagline' => ['Tagline', 160], 'subtitle' => ['Header subtitle', 60],
+        'address' => ['Address', 255], 'registration_number' => ['Registration number', 40], 'ncr_number' => ['NCR registration number', 40],
+    ];
+
+    public function branding(Request $r): Response
+    {
+        $values = [];
+        foreach (['name', 'short_name', 'tagline', 'subtitle', 'email', 'phone', 'whatsapp', 'website', 'address', 'registration_number', 'ncr_number'] as $k) {
+            $values[$k] = (string) company($k);
+        }
+        $values['show_map'] = Settings::get('show_map', '1') === '0' ? '0' : '1';
+        $values['brand_color'] = Theme::color();
+        return $this->view('admin/branding', [
+            'title' => 'Company and branding', 'values' => array_merge($values, Session::pullOld()), 'hasLogo' => BrandingImages::exists(),
+        ]);
+    }
+
+    public function saveBranding(Request $r): Response
+    {
+        $u = $this->user();
+        $back = '/admin/branding';
+        $errors = [];
+        $new = [];
+        foreach (self::BRANDING_TEXT as $k => [$label, $max]) {
+            $v = $r->input($k);
+            if (mb_strlen($v) > $max) {
+                $errors[] = $label . ' must be at most ' . $max . ' characters.';
+            }
+            $new[$k] = $v;
+        }
+        foreach (['name' => 'Legal name', 'short_name' => 'Short name'] as $k => $label) {
+            if ($new[$k] === '') {
+                $errors[] = $label . ' is required.';
+            }
+        }
+        $email = $r->input('email');
+        if ($email !== '' && (mb_strlen($email) > 120 || !filter_var($email, FILTER_VALIDATE_EMAIL))) {
+            $errors[] = 'Enter a valid email address or leave it empty.';
+        }
+        $new['email'] = $email;
+        $new['phone'] = preg_replace('/[^0-9+() \-]/', '', $r->input('phone')) ?? '';
+        $new['whatsapp'] = preg_replace('/\D+/', '', $r->input('whatsapp')) ?? '';
+        $site = preg_replace('#^https?://#i', '', $r->input('website')) ?? '';
+        $new['website'] = rtrim($site, '/');
+        if (mb_strlen($new['website']) > 120 || mb_strlen($new['phone']) > 30 || mb_strlen($new['whatsapp']) > 20) {
+            $errors[] = 'The website, phone or WhatsApp value is too long.';
+        }
+        $new['show_map'] = $r->input('show_map') === '1' ? '1' : '0';
+        $color = strtolower($r->input('brand_color'));
+        if (!preg_match('/^#[0-9a-f]{6}$/', $color)) {
+            $errors[] = 'The brand colour must look like #0a7cff.';
+        }
+        $new['brand_color'] = $color;
+
+        $file = $_FILES['logo'] ?? [];
+        $uploaded = $file !== [] && (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+        if ($uploaded) {
+            $logoError = BrandingImages::validate($file);
+            if ($logoError === null && !is_uploaded_file((string) $file['tmp_name'])) {
+                $logoError = 'The logo could not be uploaded. Please try again.';
+            }
+            if ($logoError !== null) {
+                $errors[] = $logoError;
+            }
+        }
+        if ($errors) {
+            Session::old(array_diff_key($r->post, ['_csrf' => 1]));
+            return $this->fail($back, $errors);
+        }
+
+        $previousColor = Theme::color();
+        if ($uploaded) {
+            try {
+                $suggested = BrandingImages::process($file);
+            } catch (\RuntimeException $e) {
+                return $this->fail($back, $e->getMessage());
+            }
+            if ($suggested !== null && $color === $previousColor) {
+                $new['brand_color'] = $suggested;
+            }
+        }
+
+        $changed = [];
+        $pairs = [];
+        foreach ($new as $k => $v) {
+            $before = $k === 'show_map' ? (Settings::get('show_map', '1') === '0' ? '0' : '1') : ($k === 'brand_color' ? $previousColor : (string) company($k));
+            if ($v !== $before) {
+                $changed[] = $k;
+            }
+            $pairs[$k] = $v === '' ? null : $v;
+        }
+        Settings::set($pairs, (int) $u['id']);
+        AuditLogger::log((int) $u['id'], 'settings.branding', 'settings', null, ['changed' => $changed, 'logo_uploaded' => $uploaded]);
+        $this->flash('success', 'Company and branding saved.');
+        return $this->redirect($back);
+    }
+
     public function changes(Request $r): Response
     {
         $u = $this->user();

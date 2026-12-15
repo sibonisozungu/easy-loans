@@ -81,6 +81,8 @@ jobs:
       - name: Public website tests
         run: docker compose exec -T web php tests/website_smoke.php
 
+      - name: Company and branding tests
+        run: docker compose exec -T web php tests/branding.php
       - name: Account, API, reminders and PDF tests
         run: docker compose exec -T web php tests/account_flow.php
 

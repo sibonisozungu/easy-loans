@@ -236,4 +236,35 @@
         });
         (t.closest('.table-wrap') || t).insertAdjacentElement('afterend', btn);
     });
+
+    // Admin branding page: keep the colour picker and hex box in step and show the contrast ratios.
+    var brandHex = document.querySelector('[data-brand-hex]');
+    var brandPick = document.querySelector('[data-brand-picker]');
+    var brandBox = document.querySelector('[data-brand-contrast]');
+    if (brandHex && brandPick && brandBox) {
+        var lum = function (hex) {
+            var c = [1, 3, 5].map(function (i) {
+                var v = parseInt(hex.substr(i, 2), 16) / 255;
+                return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+            });
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+        };
+        var ratio = function (a, b) {
+            var x = lum(a), y = lum(b);
+            return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+        };
+        var label = function (n) { return n.toFixed(1) + ':1 ' + (n >= 4.5 ? '(passes)' : '(too low)'); };
+        var update = function (hex) {
+            if (!/^#[0-9a-fA-F]{6}$/.test(hex)) { return; }
+            var w = ratio('#ffffff', hex), n = ratio('#071a3d', hex);
+            brandBox.querySelector('[data-contrast-white]').textContent = label(w);
+            brandBox.querySelector('[data-contrast-navy]').textContent = label(n);
+            brandBox.querySelector('[data-contrast-warning]').hidden = Math.max(w, n) >= 4.5;
+        };
+        brandPick.addEventListener('input', function () { brandHex.value = brandPick.value; update(brandPick.value); });
+        brandHex.addEventListener('input', function () {
+            if (/^#[0-9a-fA-F]{6}$/.test(brandHex.value)) { brandPick.value = brandHex.value; }
+            update(brandHex.value);
+        });
+    }
 })();

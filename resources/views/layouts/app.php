@@ -26,6 +26,7 @@ if ($role === 'admin' || ($role === 'consultant' && $authUser && App\Services\Pr
 }
 if ($role === 'admin') {
     $menus['admin'][] = ['/admin/users', 'users', 'Users'];
+    $menus['admin'][] = ['/admin/branding', 'briefcase', 'Company and branding'];
 }
 $menu = $menus[$role] ?? [];
 ?><!DOCTYPE html>

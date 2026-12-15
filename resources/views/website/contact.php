@@ -25,7 +25,7 @@
                     <?php endif; ?>
                 </ul>
                 <p class="form-hint">Please do not send ID numbers, bank details or other sensitive documents by email. Upload them in your secure applicant portal.</p>
-        <?php if (company('address')): ?>
+        <?php if (company('address') && company('show_map') !== '0'): ?>
             <?php $q = rawurlencode((string) company('address')); ?>
             <div class="map-wrap map-wrap--side">
                 <h3>Find us</h3>

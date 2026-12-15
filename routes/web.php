@@ -6,6 +6,7 @@ use App\Controllers\Applicant\ApplicationController;
 use App\Controllers\Applicant\LoanController;
 use App\Controllers\Applicant\ProfileController;
 use App\Controllers\AuthController;
+use App\Controllers\BrandController;
 use App\Controllers\CalculatorController;
 use App\Controllers\ContactController;
 use App\Controllers\DocumentController;
@@ -35,6 +36,7 @@ $router->get('/disclaimer', [WebsiteController::class, 'disclaimer']);
 $router->get('/apply', [WebsiteController::class, 'apply']);
 $router->get('/contact', [ContactController::class, 'show']);
 $router->post('/contact', [ContactController::class, 'submit']);
+$router->get('/brand/{file}', [BrandController::class, 'file']);
 $router->get('/sitemap.xml', [SeoController::class, 'sitemap']);
 $router->get('/robots.txt', [SeoController::class, 'robots']);
 
@@ -102,6 +104,8 @@ $router->get('/admin/applications/{id}', [WorkspaceController::class, 'show'], $
 $router->post('/admin/applications/{id}/allocate', [AdminController::class, 'allocate'], $m);
 $router->get('/admin/products', [AdminController::class, 'products'], $m);
 $router->post('/admin/products/{id}', [AdminController::class, 'saveProduct'], $m);
+$router->get('/admin/branding', [AdminController::class, 'branding'], $m);
+$router->post('/admin/branding', [AdminController::class, 'saveBranding'], $m);
 $router->get('/admin/users', [AdminController::class, 'users'], $m);
 $router->post('/admin/users', [AdminController::class, 'createUser'], $m);
 $router->post('/admin/users/{id}', [AdminController::class, 'updateUser'], $m);
