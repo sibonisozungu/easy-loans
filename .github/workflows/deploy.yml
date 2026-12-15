@@ -1,6 +1,6 @@
-name: Deploy OLUDNAM to Afrihost
+name: Deploy Easy Loans to Afrihost
 
-# Manual only: nothing is deployed when you push. Open Actions > "Deploy OLUDNAM to Afrihost" > Run workflow.
+# Manual only: nothing is deployed when you push. Open Actions > "Deploy Easy Loans to Afrihost" > Run workflow.
 # The CI workflow (syntax check + all tests) runs first and must pass. To roll back, enter an earlier
 # branch, tag or commit in "ref".
 on:
@@ -70,9 +70,6 @@ jobs:
             storage/documents/**
             storage/logs/**
             storage/cache/**
-            resources/*.png
-            resources/*.jpeg
-            resources/*.jpg
             vendor/**/tests/**
             vendor/**/Tests/**
             vendor/**/.git*

@@ -1,6 +1,6 @@
-# OLUDNAM Investment Holdings
+# Easy Loans
 
-Corporate website and loan management system. Standalone PHP 8.2 MVC application on MySQL, for Afrihost Linux hosting. See `docs/SPECIFICATION.md`.
+Loan management system with an optional public website, a product by NkazTech. Standalone PHP 8.2 MVC application on MySQL, for Afrihost Linux hosting. `docs/SPECIFICATION.md` is the original specification the project started from, kept for reference; Easy Loans diverges from it.
 
 ## Status
 The platform is built end to end: public website, applicant portal, consultant and admin portals, credit assessment and approvals, offers and e-signed agreements, maker-checker disbursement, repayments, reconciliation, settlement figures, notifications, reports and audit log.
@@ -19,11 +19,11 @@ docker compose exec web php tests/website_smoke.php   # website and enquiry test
 
 | Service | URL |
 |---|---|
-| App | http://localhost:8080 |
-| Mock Google (fake OAuth server) | http://localhost:8095 |
-| phpMyAdmin | http://localhost:8081 |
+| App | http://localhost:8180 |
+| Mock Google (fake OAuth server) | http://localhost:8195 |
+| phpMyAdmin | http://localhost:8181 |
 
-Seeded users (development only, password `ChangeMe!12345`): `applicant@`, `consultant@`, `admin@`, `finance@` `oludnam.local`.
+Seeded users (development only, password `ChangeMe!12345`): `applicant@`, `consultant@`, `admin@`, `finance@` `easyloans.local`.
 
 "Continue with Google" in Docker uses the mock server, which shows an account picker. Real Google is used whenever `GOOGLE_AUTH_URL`, `GOOGLE_TOKEN_URL` and `GOOGLE_USERINFO_URL` are not set.
 
@@ -53,8 +53,8 @@ The keys are not in the repository. On the server, put these four values in .env
 - RECAPTCHA_SITE_KEY and RECAPTCHA_SECRET_KEY
 
 Before they work on this site, in the Google consoles:
-- Google Cloud Console, the OAuth client: add the authorized redirect URI https://www.oludnam.co.za/auth/google/callback. The consent screen will show the name and logo of that client's project, so a separate OLUDNAM client is better long term.
-- reCAPTCHA admin, the v2 checkbox key: add www.oludnam.co.za and oludnam.co.za to its domains.
+- Google Cloud Console, the OAuth client: add the authorized redirect URI https://www.example.com/auth/google/callback. The consent screen will show the name and logo of that client's project, so a separate client per brand is better long term.
+- reCAPTCHA admin, the v2 checkbox key: add your domain, with and without www, to its domains.
 
 Docker uses a fake Google server and Google's public reCAPTCHA test keys, so login can be tested without real keys. The captcha shows on sign-in, registration and the contact form.
 
@@ -80,19 +80,19 @@ Roles and what each can see are enforced on the server. Applicants only ever see
 
 ## Local test accounts (Docker only)
 
-Sign in at http://localhost:8080/login. Password for every account: `ChangeMe!12345`. They are created by `bin/seed.php`, which refuses to run when `APP_ENV=production`.
+Sign in at http://localhost:8180/login. Password for every account: `ChangeMe!12345`. They are created by `bin/seed.php`, which refuses to run when `APP_ENV=production`.
 
 | Portal | Email | Notes |
 |---|---|---|
-| Applicant | applicant@oludnam.local | Sample applicant with no profile yet |
-| Consultant | consultant@oludnam.local | No approval authority |
-| Consultant | consultant2@oludnam.local | Approval limit R15 000 |
-| Administrator | admin@oludnam.local | Approval limit R500 000 |
-| Administrator | admin2@oludnam.local | Approval limit R100 000. A second administrator account for testing |
-| Finance | finance@oludnam.local | Use as the maker |
-| Finance | finance2@oludnam.local | Use as the checker and reconciler |
+| Applicant | applicant@easyloans.local | Sample applicant with no profile yet |
+| Consultant | consultant@easyloans.local | No approval authority |
+| Consultant | consultant2@easyloans.local | Approval limit R15 000 |
+| Administrator | admin@easyloans.local | Approval limit R500 000 |
+| Administrator | admin2@easyloans.local | Approval limit R100 000. A second administrator account for testing |
+| Finance | finance@easyloans.local | Use as the maker |
+| Finance | finance2@easyloans.local | Use as the checker and reconciler |
 
-Other local tools: mail inbox http://localhost:8025 (every email the app sends, including confirmation and reset links), database http://localhost:8081, fake Google at http://localhost:8095. "Continue with Google" shows a picker of test Google accounts.
+Other local tools: mail inbox http://localhost:8125 (every email the app sends, including confirmation and reset links), database http://localhost:8181, fake Google at http://localhost:8195. "Continue with Google" shows a picker of test Google accounts.
 
 ## Tests
 
@@ -109,7 +109,7 @@ GitHub Actions runs all four on every push and pull request (`.github/workflows/
 
 ## Deployment
 
-`.github/workflows/deploy.yml` deploys to Afrihost by FTP after the tests pass, then checks the live site. It only runs when you start it (Actions > Deploy OLUDNAM to Afrihost > Run workflow), never on push, and it does not run any database scripts. Setup steps, secrets and rollback are in `docs/DEPLOYMENT.md`.
+`.github/workflows/deploy.yml` deploys to Afrihost by FTP after the tests pass, then checks the live site. It only runs when you start it (Actions > Deploy Easy Loans to Afrihost > Run workflow), never on push, and it does not run any database scripts. Setup steps, secrets and rollback are in `docs/DEPLOYMENT.md`.
 
 ## Features added since the first release
 

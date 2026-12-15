@@ -1,3 +1,5 @@
+> Historical note: this is the original OLUDNAM specification, kept for reference. Easy Loans diverges from it (neutral branding, per-customer logo and colours).
+
 # OLUDNAM INVESTMENT HOLDINGS
 ## Corporate Website and Loan Management System: Technical Specification
 
