@@ -40,8 +40,8 @@ $nav = [
 <header class="site-header<?= $darkTop ? ' over-hero' : '' ?>" id="siteHeader">
     <div class="container header-inner">
         <a href="/" class="brand" aria-label="<?= e(company('name')) ?> home">
-            <img class="brand-logo" src="<?= e(asset('images/logo.png')) ?>" alt="" width="33" height="42">
-            <span class="brand-text"><strong>OLUDNAM</strong><small>Investment Holdings</small></span>
+            <img class="brand-logo" src="<?= e(asset('images/logo.png')) ?>" alt="" width="42" height="42">
+            <span class="brand-text"><strong><?= e(company('short_name')) ?></strong><?php if (company('subtitle')): ?><small><?= e(company('subtitle')) ?></small><?php endif; ?></span>
         </a>
         <nav class="site-nav" id="siteNav" aria-label="Main navigation">
             <?php foreach ($nav as $href => $label): ?>
@@ -84,8 +84,8 @@ $nav = [
     <div class="container footer-grid">
         <div>
             <div class="brand brand-light">
-                <img class="brand-logo" src="<?= e(asset('images/logo.png')) ?>" alt="" width="33" height="42">
-                <span class="brand-text"><strong>OLUDNAM</strong><small>Investment Holdings</small></span>
+                <img class="brand-logo" src="<?= e(asset('images/logo.png')) ?>" alt="" width="42" height="42">
+                <span class="brand-text"><strong><?= e(company('short_name')) ?></strong><?php if (company('subtitle')): ?><small><?= e(company('subtitle')) ?></small><?php endif; ?></span>
             </div>
             <p class="footer-about">Finance solutions designed to support your personal ambitions and business goals.</p>
             <p class="footer-tag"><?= e(company('tagline')) ?></p>
@@ -112,8 +112,8 @@ $nav = [
         <div>
             <h3>Contact</h3>
             <ul class="footer-contact">
-                <li><?= icon('mail', 'icon icon-sm') ?><a href="mailto:<?= e(company('email')) ?>"><?= e(company('email')) ?></a></li>
-                <li><?= icon('phone', 'icon icon-sm') ?><a href="tel:<?= e(company('phone_e164')) ?>"><?= e(company('phone')) ?></a></li>
+                <?php if (company('email')): ?><li><?= icon('mail', 'icon icon-sm') ?><a href="mailto:<?= e(company('email')) ?>"><?= e(company('email')) ?></a></li><?php endif; ?>
+                <?php if (company('phone')): ?><li><?= icon('phone', 'icon icon-sm') ?><a href="tel:<?= e(company('phone_e164')) ?>"><?= e(company('phone')) ?></a></li><?php endif; ?>
                 <?php if (company('address')): ?><li><?= icon('pin', 'icon icon-sm') ?><span><?= e(company('address')) ?></span></li><?php endif; ?>
             </ul>
         </div>
@@ -129,7 +129,7 @@ $nav = [
 </footer>
 
 <?php if (company('whatsapp')): ?>
-    <a class="float-btn float-whatsapp" href="https://wa.me/<?= e(company('whatsapp')) ?>?text=<?= rawurlencode('Hello OLUDNAM, I would like to make an enquiry.') ?>" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><?= icon('chat', 'icon icon-lg') ?></a>
+    <a class="float-btn float-whatsapp" href="https://wa.me/<?= e(company('whatsapp')) ?>?text=<?= rawurlencode('Hello ' . company('short_name') . ', I would like to make an enquiry.') ?>" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><?= icon('chat', 'icon icon-lg') ?></a>
 <?php endif; ?>
 <button class="float-btn float-top" type="button" data-scroll-top aria-label="Scroll to top"><?= icon('arrow-up') ?></button>
 <script src="<?= e(asset('js/app.js')) ?>"></script>

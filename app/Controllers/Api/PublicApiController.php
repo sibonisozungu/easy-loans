@@ -15,7 +15,7 @@ final class PublicApiController
     public function health(Request $r): Response
     {
         $v = is_file(BASE_PATH . '/VERSION') ? trim((string) file_get_contents(BASE_PATH . '/VERSION')) : null;
-        return Response::json(['status' => 'ok', 'service' => 'oludnam', 'version' => $v ? substr($v, 0, 12) : null]);
+        return Response::json(['status' => 'ok', 'service' => 'easyloans', 'version' => $v ? substr($v, 0, 12) : null]);
     }
 
     public function products(Request $r): Response

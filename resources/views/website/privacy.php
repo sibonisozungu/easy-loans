@@ -42,7 +42,11 @@
         <p>You may ask to access, correct or delete your personal information, or object to its processing, by contacting us. You may also lodge a complaint with the Information Regulator of South Africa.</p>
 
         <h2>Contact</h2>
-        <p>Email <a href="mailto:<?= e(company('email')) ?>"><?= e(company('email')) ?></a> or call <?= e(company('phone')) ?>.</p>
+        <?php if (company('email') || company('phone')): ?>
+            <p><?php if (company('email')): ?>Email <a href="mailto:<?= e(company('email')) ?>"><?= e(company('email')) ?></a><?php endif; ?><?php if (company('email') && company('phone')): ?> or call <?php elseif (company('phone')): ?>Call <?php endif; ?><?php if (company('phone')): ?><?= e(company('phone')) ?><?php endif; ?>.</p>
+        <?php else: ?>
+            <p>Use the enquiry form on the Contact Us page.</p>
+        <?php endif; ?>
 
         <h2>Changes</h2>
         <p>We may update this policy. The date at the top shows when it was last changed.</p>

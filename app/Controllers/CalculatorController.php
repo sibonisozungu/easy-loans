@@ -49,7 +49,7 @@ final class CalculatorController
         return Response::html(View::render('website/calculator', [
             'seo' => [
                 'title' => 'Loan Calculator | ' . company('name'),
-                'description' => 'Estimate the monthly instalment and total cost of a personal or business loan from OLUDNAM INVESTMENT HOLDINGS.',
+                'description' => 'Estimate the monthly instalment and total cost of a personal or business loan from ' . company('name') . '.',
                 'path' => '/calculator',
             ],
             'title' => 'Loan Calculator',

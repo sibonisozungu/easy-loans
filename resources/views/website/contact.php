@@ -11,9 +11,15 @@
             <div>
                 <h2>Get in touch</h2>
                 <ul class="contact-list">
-                    <li><?= icon('mail') ?><div><div class="muted">Business email</div><a href="mailto:<?= e(company('email')) ?>"><?= e(company('email')) ?></a></div></li>
-                    <li><?= icon('phone') ?><div><div class="muted">Telephone</div><a href="tel:<?= e(company('phone_e164')) ?>"><?= e(company('phone')) ?></a></div></li>
-                    <li><?= icon('globe') ?><div><div class="muted">Website</div><?= e(company('website')) ?></div></li>
+                    <?php if (company('email')): ?>
+                        <li><?= icon('mail') ?><div><div class="muted">Business email</div><a href="mailto:<?= e(company('email')) ?>"><?= e(company('email')) ?></a></div></li>
+                    <?php endif; ?>
+                    <?php if (company('phone')): ?>
+                        <li><?= icon('phone') ?><div><div class="muted">Telephone</div><a href="tel:<?= e(company('phone_e164')) ?>"><?= e(company('phone')) ?></a></div></li>
+                    <?php endif; ?>
+                    <?php if (company('website')): ?>
+                        <li><?= icon('globe') ?><div><div class="muted">Website</div><?= e(company('website')) ?></div></li>
+                    <?php endif; ?>
                     <?php if (company('address')): ?>
                         <li><?= icon('pin') ?><div><div class="muted">Office address</div><?= e(company('address')) ?></div></li>
                     <?php endif; ?>
@@ -25,7 +31,7 @@
                 <h3>Find us</h3>
                 
                 <div class="map-embed">
-                    <iframe title="Map showing the OLUDNAM office at <?= e(company('address')) ?>" src="https://www.google.com/maps?q=<?= $q ?>&amp;output=embed" width="600" height="380" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                    <iframe title="Map showing the office at <?= e(company('address')) ?>" src="https://www.google.com/maps?q=<?= $q ?>&amp;output=embed" width="600" height="380" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
                 </div>
                 <p>
                     <a class="btn btn-primary btn-sm" href="https://www.google.com/maps/search/?api=1&amp;query=<?= $q ?>" target="_blank" rel="noopener"><?= icon('pin', 'icon icon-sm') ?> Open in Google Maps</a>

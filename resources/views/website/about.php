@@ -6,11 +6,11 @@
 </section>
 
 <section class="block">
-    <div class="container split">
+    <div class="container">
         <div>
             <span class="eyebrow">Who we are</span>
-            <h2>OLUDNAM INVESTMENT HOLDINGS</h2>
-            <p class="section-intro">OLUDNAM INVESTMENT HOLDINGS provides finance solutions for individuals and businesses. We combine an online application process with personal support from our consultants, so you always know where your application stands.</p>
+            <h2><?= e(company('name')) ?></h2>
+            <p class="section-intro"><?= e(company('name')) ?> provides finance solutions for individuals and businesses. We combine an online application process with personal support from our consultants, so you always know where your application stands.</p>
             <p class="section-intro">Our approach is simple: assess each application carefully and fairly, communicate clearly, and give you the information you need before you commit to a loan.</p>
             <ul class="checklist">
                 <li><?= icon('check', 'icon icon-sm') ?> Lend responsibly and assess affordability.</li>
@@ -19,31 +19,26 @@
                 <li><?= icon('check', 'icon icon-sm') ?> Treat every applicant with respect.</li>
             </ul>
         </div>
-        <figure class="photo">
-            <img src="<?= e(asset('images/office-1.jpg')) ?>" alt="The OLUDNAM reception area with the company logo on the wall" width="1200" height="800" loading="lazy">
-        </figure>
     </div>
 </section>
-
+<?php $about = config_file('about'); $founder = $about['founder'] ?? null; $photos = $about['photos'] ?? []; ?>
+<?php if ($founder): ?>
 <section class="block alt" id="founder">
     <div class="container split split-reverse">
+        <?php if (!empty($founder['photo'])): ?>
         <figure class="photo photo-portrait">
-            <img src="<?= e(asset('images/founder.jpg')) ?>" alt="Mr Ndumiso Thusini, Founder and CEO of OLUDNAM INVESTMENT HOLDINGS" width="720" height="901" loading="lazy">
+            <img src="<?= e(asset($founder['photo'])) ?>" alt="<?= e($founder['alt'] ?? $founder['name']) ?>" width="720" height="901" loading="lazy">
         </figure>
+        <?php endif; ?>
         <div>
             <span class="eyebrow">Leadership</span>
-            <h2>Mr Ndumiso Thusini</h2>
-            <p class="role">Founder and CEO</p>
-            <blockquote class="pull">Leading with vision.<br>Building with purpose.<br>Investing in a better tomorrow.</blockquote>
-            <div class="pillars">
-                <span class="pillar"><?= icon('chart') ?> Strategic Investment</span>
-                <span class="pillar"><?= icon('users') ?> Sustainable Growth</span>
-                <span class="pillar"><?= icon('shield') ?> Long-Term Value</span>
-            </div>
+            <h2><?= e($founder['name']) ?></h2>
+            <p class="role"><?= e($founder['title'] ?? '') ?></p>
+            <?php if (!empty($founder['bio'])): ?><p class="section-intro"><?= e($founder['bio']) ?></p><?php endif; ?>
         </div>
     </div>
 </section>
-
+<?php endif; ?>
 <section class="block">
     <div class="container">
         <div class="grid grid-2">
@@ -68,27 +63,28 @@
     </div>
 </section>
 
+<?php if ($photos): ?>
 <section class="block">
     <div class="container">
         <div class="section-head center">
             <span class="eyebrow">Our offices</span>
             <h2>Where we work</h2>
-            <p class="section-intro">Our offices are designed around clear, open service for every client.</p>
         </div>
         <div class="grid grid-2">
-            <figure class="photo"><img src="<?= e(asset('images/office-1.jpg')) ?>" alt="OLUDNAM reception and meeting rooms" width="1200" height="800" loading="lazy"></figure>
-            <figure class="photo"><img src="<?= e(asset('images/office-2.jpg')) ?>" alt="OLUDNAM reception with staff and visitors" width="1200" height="800" loading="lazy"></figure>
+            <?php foreach ($photos as $ph): ?>
+                <figure class="photo"><img src="<?= e(asset($ph['path'])) ?>" alt="<?= e($ph['alt'] ?? '') ?>" width="1200" height="800" loading="lazy"></figure>
+            <?php endforeach; ?>
         </div>
     </div>
 </section>
-
+<?php endif; ?>
 <?php $businesses = config_file('businesses'); ?>
 <?php if ($businesses): ?>
 <section class="block alt" id="businesses">
     <div class="container">
         <div class="section-head center">
-            <span class="eyebrow">The OLUDNAM family</span>
-            <h2>Other businesses under OLUDNAM</h2>
+            <span class="eyebrow">Our businesses</span>
+            <h2>Other businesses we run</h2>
         </div>
         <div class="grid grid-3 biz-grid">
             <?php foreach ($businesses as $b): ?>

@@ -35,6 +35,10 @@
         <p>These terms are governed by the laws of the Republic of South Africa.</p>
 
         <h2>Contact</h2>
-        <p>Email <a href="mailto:<?= e(company('email')) ?>"><?= e(company('email')) ?></a>.</p>
+        <?php if (company('email')): ?>
+            <p>Email <a href="mailto:<?= e(company('email')) ?>"><?= e(company('email')) ?></a>.</p>
+        <?php else: ?>
+            <p>Use the enquiry form on the Contact Us page.</p>
+        <?php endif; ?>
     </div>
 </section>

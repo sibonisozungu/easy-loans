@@ -21,7 +21,7 @@ final class ContactController
         return Response::html(View::render('website/contact', [
             'seo' => [
                 'title' => 'Contact Us | ' . company('name'),
-                'description' => 'Contact OLUDNAM INVESTMENT HOLDINGS by email, telephone or the enquiry form.',
+                'description' => 'Contact ' . company('name') . ' using the enquiry form.',
                 'path' => '/contact',
                 'jsonld' => ['@context' => 'https://schema.org', '@graph' => [seo_organization()]],
             ],

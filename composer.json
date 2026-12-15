@@ -1,6 +1,6 @@
 {
-    "name": "oludnam/platform",
-    "description": "OLUDNAM Investment Holdings corporate website and loan management system",
+    "name": "nkaztech/easy-loans",
+    "description": "Easy Loans loan management system with an optional public website",
     "type": "project",
     "license": "proprietary",
     "require": {

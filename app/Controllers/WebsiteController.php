@@ -17,7 +17,7 @@ final class WebsiteController
         $faqs = array_slice(config_file('faq'), 0, 5);
         return $this->page('website/home', [
             'title' => 'Personal and Business Loans | ' . company('name'),
-            'description' => 'OLUDNAM INVESTMENT HOLDINGS offers personal and business finance solutions. Register, apply online, upload your documents and track your application.',
+            'description' => company('name') . ' offers personal and business finance solutions. Register, apply online, upload your documents and track your application.',
             'path' => '/',
             'jsonld' => ['@context' => 'https://schema.org', '@graph' => [seo_organization(), $this->websiteSchema(), $this->faqSchema($faqs)]],
         ], ['loans' => config_file('loans'), 'faqs' => $faqs]);
@@ -27,7 +27,7 @@ final class WebsiteController
     {
         return $this->page('website/about', [
             'title' => 'About Us | ' . company('name'),
-            'description' => 'Learn about OLUDNAM INVESTMENT HOLDINGS: who we are, our vision and mission, and the values behind our finance solutions.',
+            'description' => 'Learn about ' . company('name') . ': who we are, our vision and mission, and the values behind our finance solutions.',
             'path' => '/about',
         ]);
     }
@@ -36,7 +36,7 @@ final class WebsiteController
     {
         return $this->page('website/loans', [
             'title' => 'Our Loans | ' . company('name'),
-            'description' => 'Personal, emergency, business, short-term and long-term loans from OLUDNAM INVESTMENT HOLDINGS, with the documents you need to apply.',
+            'description' => 'Personal, emergency, business, short-term and long-term loans from ' . company('name') . ', with the documents you need to apply.',
             'path' => '/loans',
         ], ['loans' => config_file('loans')]);
     }
@@ -45,7 +45,7 @@ final class WebsiteController
     {
         return $this->page('website/how-it-works', [
             'title' => 'How It Works | ' . company('name'),
-            'description' => 'Register, apply, upload your documents, and receive a decision and offer. See how applying with OLUDNAM INVESTMENT HOLDINGS works.',
+            'description' => 'Register, apply, upload your documents, and receive a decision and offer. See how applying with ' . company('name') . ' works.',
             'path' => '/how-it-works',
         ]);
     }
@@ -55,7 +55,7 @@ final class WebsiteController
         $faqs = config_file('faq');
         return $this->page('website/faq', [
             'title' => 'Frequently Asked Questions | ' . company('name'),
-            'description' => 'Answers to common questions about applying for a personal or business loan with OLUDNAM INVESTMENT HOLDINGS.',
+            'description' => 'Answers to common questions about applying for a personal or business loan with ' . company('name') . '.',
             'path' => '/faq',
             'jsonld' => ['@context' => 'https://schema.org', '@graph' => [$this->faqSchema($faqs)]],
         ], ['faqs' => $faqs]);
@@ -65,7 +65,7 @@ final class WebsiteController
     {
         return $this->page('website/privacy', [
             'title' => 'Privacy Policy | ' . company('name'),
-            'description' => 'How OLUDNAM INVESTMENT HOLDINGS collects, uses and protects your personal information in line with POPIA.',
+            'description' => 'How ' . company('name') . ' collects, uses and protects your personal information in line with POPIA.',
             'path' => '/privacy',
         ]);
     }
@@ -74,7 +74,7 @@ final class WebsiteController
     {
         return $this->page('website/terms', [
             'title' => 'Terms and Conditions | ' . company('name'),
-            'description' => 'Terms and conditions for using the OLUDNAM INVESTMENT HOLDINGS website and online application portal.',
+            'description' => 'Terms and conditions for using the ' . company('name') . ' website and online application portal.',
             'path' => '/terms',
         ]);
     }
@@ -83,7 +83,7 @@ final class WebsiteController
     {
         return $this->page('website/disclaimer', [
             'title' => 'Disclaimer and Credit Disclosures | ' . company('name'),
-            'description' => 'Website disclaimer and credit disclosures for OLUDNAM INVESTMENT HOLDINGS.',
+            'description' => 'Website disclaimer and credit disclosures for ' . company('name') . '.',
             'path' => '/disclaimer',
         ]);
     }

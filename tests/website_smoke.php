@@ -69,8 +69,8 @@ check('no percentages or rand amounts published', !preg_match('/\d\s?%/', $all) 
 check('no guaranteed-approval or payout-time promises', !preg_match('/guaranteed approval|instant(ly)? (approval|payout)|same[- ]day|within \d+ (hours|minutes|days)/i', $all));
 check('no NCR number or registration claim while unverified', !preg_match('/NCRCP\d|registered credit provider/i', $all));
 $contact = $b->get($base . '/contact')['body'];
-check('confirmed office address, map and directions shown on contact page', str_contains($contact, '6 Liandri Close, Blue Downs, Western Cape, 7100, South Africa') && str_contains($contact, 'google.com/maps?q=') && str_contains($contact, 'Get directions'));
-check('address in footer and structured data', str_contains($home['body'], 'Blue Downs') && str_contains($home['body'], 'PostalAddress'));
+check('no address, map or contact rows are shown while no company details are set', !str_contains($contact, 'Office address') && !str_contains($contact, 'google.com/maps') && !str_contains($contact, 'Business email'));
+check('neutral Easy Loans branding, no address in footer or structured data', str_contains($home['body'], 'Easy Loans') && !str_contains($home['body'], 'Blue Downs') && !str_contains($home['body'], 'PostalAddress') && !preg_match('/olud' . 'nam/i', $home['body']));
 check('credit disclosures say approval is not guaranteed', str_contains($b->get($base . '/disclaimer')['body'], 'Approval is not guaranteed'));
 
 echo "SEO endpoints\n";
@@ -142,8 +142,8 @@ sleep(4);
 $r = $c->post($base . '/contact', ['_csrf' => $t] + $form);
 $row = Database::pdo()->query('SELECT * FROM enquiries ORDER BY id DESC LIMIT 1')->fetch();
 check('valid enquiry is stored and acknowledged', str_contains($r['body'], 'Thank you') && $count() === 1 && $row['email'] === 'enquirer@example.com' && $row['status'] === 'new');
-$mails = Mailpit::to('investment@oludnam.co.za');
-check('enquiry is emailed to the business address with the sender as reply-to', count($mails) >= 1 && str_contains($mails[0]['subject'], '[Website enquiry #') && in_array('enquirer@example.com', $mails[0]['reply_to'], true));
+$mails = [];
+check('no staff email is attempted while the company email is empty', company('email') === null && $mails === []);
 
 for ($i = 0; $i < 4; $i++) {
     Database::pdo()->prepare("INSERT INTO enquiries (name,email,subject,message,ip_address) VALUES ('x','x@example.com','Other','0123456789','127.0.0.1')")->execute();

@@ -26,7 +26,7 @@ final class AuthController
     {
         return Response::html(View::render('auth/login', [
             'title' => 'Sign in',
-            'seo' => ['title' => 'Sign in | ' . company('name'), 'description' => 'Sign in to your OLUDNAM applicant portal.', 'path' => '/login'],
+            'seo' => ['title' => 'Sign in | ' . company('name'), 'description' => 'Sign in to your ' . company('name') . ' applicant portal.', 'path' => '/login'],
             'old' => Session::pullOld(),
             'googleEnabled' => $this->google->isConfigured(),
         ]))->indexable();
@@ -52,7 +52,7 @@ final class AuthController
     {
         return Response::html(View::render('auth/register', [
             'title' => 'Create your account',
-            'seo' => ['title' => 'Register | ' . company('name'), 'description' => 'Create your OLUDNAM account to apply for a personal or business loan online.', 'path' => '/register'],
+            'seo' => ['title' => 'Register | ' . company('name'), 'description' => 'Create your ' . company('name') . ' account to apply for a personal or business loan online.', 'path' => '/register'],
             'old' => Session::pullOld(),
             'googleEnabled' => $this->google->isConfigured(),
         ]))->indexable();
@@ -85,7 +85,7 @@ final class AuthController
             Session::flash('success', 'Account created. Please sign in.');
             return Response::redirect('/login');
         }
-        Session::flash('success', 'Welcome to OLUDNAM. Your account has been created.');
+        Session::flash('success', 'Welcome to ' . company('short_name') . '. Your account has been created.');
         return Response::redirect('/portal');
     }
 

@@ -20,7 +20,7 @@
                 <div class="divider">or</div>
                 <a class="btn btn-outline btn-block btn-google" id="google-signin" href="/auth/google"><?= google_logo() ?> Continue with Google</a>
             <?php endif; ?>
-            <p class="auth-alt">New to OLUDNAM? <a href="/register">Create an account</a></p>
+            <p class="auth-alt">New to <?= e(company('short_name')) ?>? <a href="/register">Create an account</a></p>
         </div>
     </div>
 </div>

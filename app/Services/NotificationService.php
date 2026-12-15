@@ -13,10 +13,10 @@ final class NotificationService
         Db::exec('INSERT INTO notifications (user_id, title, body, link) VALUES (?, ?, ?, ?)', [$userId, mb_substr($title, 0, 150), mb_substr($body, 0, 500), $link ?: null]);
         $u = Db::one('SELECT email, first_name FROM users WHERE id = ? AND status = "active"', [$userId]);
         if ($u) {
-            Mailer::sendTemplate($u['email'], 'OLUDNAM: ' . $title, [
+            Mailer::sendTemplate($u['email'], company('short_name') . ': ' . $title, [
                 'heading' => $title,
                 'greeting' => 'Hello ' . $u['first_name'] . ',',
-                'paragraphs' => ['There is an update on your OLUDNAM account. For your security the details are only shown after you sign in.'],
+                'paragraphs' => ['There is an update on your ' . company('short_name') . ' account. For your security the details are only shown after you sign in.'],
                 'button' => ['label' => 'Open in your portal', 'url' => EmailTemplate::appUrl($link ?: '/portal')],
                 'preheader' => $title,
             ]);

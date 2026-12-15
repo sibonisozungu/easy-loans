@@ -40,8 +40,23 @@ function config_file(string $name): array
 
 function company(string $key): ?string
 {
+    if ($key === 'phone_e164') {
+        $raw = trim((string) company('phone'));
+        $digits = preg_replace('/\D+/', '', $raw) ?? '';
+        if ($digits === '') {
+            return null;
+        }
+        if ($raw[0] === '+') {
+            return '+' . $digits;
+        }
+        return $digits[0] === '0' ? '+27' . substr($digits, 1) : '+' . $digits;
+    }
     $v = config_file('company')[$key] ?? null;
-    return $v === null ? null : (string) $v;
+    if ($key === 'whatsapp' && $v !== null) {
+        $v = preg_replace('/\D+/', '', (string) $v);
+    }
+    $v = $v === null ? null : trim((string) $v);
+    return $v === '' ? null : $v;
 }
 
 /** Inline stroke icon (24x24). Unknown names render nothing. */

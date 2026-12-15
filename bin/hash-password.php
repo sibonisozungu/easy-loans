@@ -48,7 +48,7 @@ if (!$adminMode) {
 }
 
 $q = static fn(string $v): string => "'" . str_replace(["\\", "'"], ["\\\\", "''"], $v) . "'";
-echo "-- First administrator for OLUDNAM. Run once, after all the migration files have been applied.\n";
+echo "-- First administrator. Run once, after all the migration files have been applied.\n";
 echo "INSERT INTO users (role, email, password_hash, first_name, last_name, email_verified_at, approval_limit)\n";
 echo 'SELECT ' . implode(', ', ["'admin'", $q(strtolower($email)), $q($hash), $q($first), $q($last), 'NOW()', (string) (float) $limit]) . "\n";
 echo "WHERE NOT EXISTS (SELECT 1 FROM users WHERE role = 'admin');\n";

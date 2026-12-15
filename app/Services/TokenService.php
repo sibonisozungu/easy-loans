@@ -50,9 +50,9 @@ final class TokenService
         Mailer::sendTemplate($user['email'], 'Confirm your email address', [
             'heading' => 'Confirm your email address',
             'greeting' => 'Hello ' . $user['first_name'] . ',',
-            'paragraphs' => ['Thank you for registering with OLUDNAM. Please confirm your email address so you can submit a loan application.'],
+            'paragraphs' => ['Thank you for registering with ' . company('short_name') . '. Please confirm your email address so you can submit a loan application.'],
             'button' => ['label' => 'Confirm my email address', 'url' => self::link('/verify-email/' . $token)],
-            'note' => 'This link is valid for 48 hours. If you did not create an OLUDNAM account, you can ignore this email.',
+            'note' => 'This link is valid for 48 hours. If you did not create an ' . company('short_name') . ' account, you can ignore this email.',
             'preheader' => 'Confirm your email address to finish setting up your account.',
         ]);
     }
@@ -63,7 +63,7 @@ final class TokenService
         Mailer::sendTemplate($user['email'], 'Reset your password', [
             'heading' => 'Reset your password',
             'greeting' => 'Hello ' . $user['first_name'] . ',',
-            'paragraphs' => ['We received a request to reset the password on your OLUDNAM account. Use the button below to choose a new one.'],
+            'paragraphs' => ['We received a request to reset the password on your ' . company('short_name') . ' account. Use the button below to choose a new one.'],
             'button' => ['label' => 'Choose a new password', 'url' => self::link('/reset-password/' . $token)],
             'note' => 'This link is valid for 1 hour and can be used once. If you did not ask for this, ignore this email and your password will stay the same.',
             'preheader' => 'Use this link within 1 hour to choose a new password.',

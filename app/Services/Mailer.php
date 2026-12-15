@@ -17,7 +17,7 @@ final class Mailer
     public static function sendTemplate(string $to, string $subject, array $content, ?string $replyTo = null): bool
     {
         $r = EmailTemplate::render($content);
-        $logo = [['cid' => EmailTemplate::LOGO_CID, 'path' => EmailTemplate::logoPath(), 'mime' => 'image/png', 'name' => 'oludnam-logo.png']];
+        $logo = [['cid' => EmailTemplate::LOGO_CID, 'path' => EmailTemplate::logoPath(), 'mime' => 'image/png', 'name' => 'brand-logo.png']];
         return self::deliver($to, $subject, $r['text'], $r['html'], $logo, $replyTo);
     }
 
@@ -28,7 +28,7 @@ final class Mailer
 
     private static function deliver(string $to, string $subject, string $text, ?string $html, array $inline, ?string $replyTo): bool
     {
-        $from = (string) Env::get('MAIL_FROM', 'investment@oludnam.co.za');
+        $from = (string) Env::get('MAIL_FROM', company('email') ?: 'noreply@localhost');
         $subject = self::header($subject);
         $replyTo = $replyTo !== null ? self::header($replyTo) : null;
         $to = self::header($to);
@@ -39,7 +39,7 @@ final class Mailer
             return file_put_contents(BASE_PATH . '/storage/logs/mail.log', $line, FILE_APPEND | LOCK_EX) !== false;
         }
 
-        $m = Mime::build($from, 'OLUDNAM', $text, $html, $inline, $replyTo);
+        $m = Mime::build($from, (string) company('short_name'), $text, $html, $inline, $replyTo);
         if ($transport === 'smtp') {
             return SmtpTransport::send(
                 (string) Env::get('SMTP_HOST', 'localhost'), (int) Env::get('SMTP_PORT', '587'), (string) Env::get('SMTP_ENCRYPTION', 'starttls'),

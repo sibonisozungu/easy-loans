@@ -6,13 +6,13 @@ namespace App\Services;
 use App\Core\Env;
 
 /**
- * The OLUDNAM email layout: logo header, a white card with the message and one button, and a footer with
+ * The Easy Loans email layout: logo header, a white card with the message and one button, and a footer with
  * contact details. It is table-based with inline styles because email programs ignore stylesheets. Every
  * value passed in is escaped. A plain-text version is produced from the same content.
  */
 final class EmailTemplate
 {
-    public const LOGO_CID = 'oludnam-logo';
+    public const LOGO_CID = 'brand-logo';
 
     /**
      * @param array{heading: string, greeting?: string, paragraphs?: string[], button?: array{label: string, url: string},
@@ -27,7 +27,8 @@ final class EmailTemplate
         $name = company('name');
         $email = (string) company('email');
         $phone = (string) company('phone');
-        $site = 'https://' . company('website');
+        $website = (string) company('website');
+        $site = 'https://' . $website;
         $address = company('address');
         $ncr = company('ncr_number');
         $logo = is_file(self::logoPath());
@@ -64,13 +65,28 @@ final class EmailTemplate
         $pre = $e($c['preheader'] ?? $c['heading']);
 
         $brandText = '<td valign="middle" style="font-family:' . $font . ';">'
-            . '<div style="font-size:21px;font-weight:800;letter-spacing:2px;color:#071a3d;line-height:1.1;">OLUDNAM</div>'
-            . '<div style="font-size:12px;letter-spacing:1px;color:#64748b;line-height:1.4;">Investment Holdings</div></td>';
-        $logoCell = $logo ? '<td valign="middle" width="56" style="padding-right:12px;"><img src="cid:' . self::LOGO_CID . '" width="40" height="52" alt="" style="display:block;border:0;width:40px;height:52px;"></td>' : '';
-
-        $contact = '<a href="mailto:' . $e($email) . '" style="color:#7fd6ff;text-decoration:none;">' . $e($email) . '</a>'
-            . ' &nbsp;&middot;&nbsp; <a href="tel:' . $e((string) company('phone_e164')) . '" style="color:#7fd6ff;text-decoration:none;">' . $e($phone) . '</a>'
-            . ' &nbsp;&middot;&nbsp; <a href="' . $e($site) . '" style="color:#7fd6ff;text-decoration:none;">' . $e((string) company('website')) . '</a>';
+            . '<div style="font-size:21px;font-weight:800;letter-spacing:2px;color:#071a3d;line-height:1.1;">' . $e((string) company('short_name')) . '</div>'
+            . (company('subtitle') ? '<div style="font-size:12px;letter-spacing:1px;color:#64748b;line-height:1.4;">' . $e((string) company('subtitle')) . '</div>' : '') . '</td>';
+        $logoCell = '';
+        if ($logo) {
+            $size = @getimagesize(self::logoPath()) ?: [1, 1];
+            $scale = min(52 / max(1, $size[1]), 120 / max(1, $size[0]), 1.0);
+            $lw = max(1, (int) round($size[0] * $scale));
+            $lh = max(1, (int) round($size[1] * $scale));
+            $logoCell = '<td valign="middle" width="' . ($lw + 12) . '" style="padding-right:12px;"><img src="cid:' . self::LOGO_CID . '" width="' . $lw . '" height="' . $lh . '" alt="" style="display:block;border:0;width:' . $lw . 'px;height:' . $lh . 'px;"></td>';
+        }
+        $linkStyle = 'color:#7fd6ff;text-decoration:none;';
+        $contactParts = [];
+        if ($email !== '') {
+            $contactParts[] = '<a href="mailto:' . $e($email) . '" style="' . $linkStyle . '">' . $e($email) . '</a>';
+        }
+        if ($phone !== '') {
+            $contactParts[] = '<a href="tel:' . $e((string) company('phone_e164')) . '" style="' . $linkStyle . '">' . $e($phone) . '</a>';
+        }
+        if ($website !== '') {
+            $contactParts[] = '<a href="' . $e($site) . '" style="' . $linkStyle . '">' . $e($website) . '</a>';
+        }
+        $contact = $contactParts ? '<div>' . implode(' &nbsp;&middot;&nbsp; ', $contactParts) . '</div>' : '';
         $addrLine = $address ? '<div style="margin-top:6px;">' . $e($address) . '</div>' : '';
         $ncrLine = $ncr ? '<div style="margin-top:6px;">NCR registered credit provider ' . $e($ncr) . '</div>' : '';
 
@@ -94,9 +110,9 @@ final class EmailTemplate
             . '<tr><td bgcolor="#071a3d" style="background:#071a3d;padding:24px 32px;border-radius:0 0 14px 14px;font-family:' . $font . ';font-size:13px;line-height:1.6;color:#b6c4dc;">'
             . '<div style="font-size:14px;font-weight:700;color:#ffffff;">' . $e($name) . '</div>'
             . '<div style="color:#7fd6ff;font-style:italic;margin-bottom:10px;">' . $e((string) company('tagline')) . '</div>'
-            . '<div>' . $contact . '</div>' . $addrLine . $ncrLine
+            . $contact . $addrLine . $ncrLine
             . '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #1e3a6b;font-size:12px;color:#8fa3c4;">'
-            . 'You received this email because of activity on your OLUDNAM account or enquiry. For your safety, never send ID numbers, bank details or documents by email: upload them in your secure portal.'
+            . 'You received this email because of activity on your ' . $e((string) company('short_name')) . ' account or enquiry. For your safety, never send ID numbers, bank details or documents by email: upload them in your secure portal.'
             . '</div></td></tr>'
             . '</table></td></tr></table></body></html>';
 
@@ -127,7 +143,14 @@ final class EmailTemplate
         }
         $lines[] = str_repeat('-', 40);
         $lines[] = $name . ' - ' . company('tagline');
-        $lines[] = 'Email: ' . $email . '  Phone: ' . $phone . '  Web: ' . company('website');
+        $contactText = array_filter([
+            $email !== '' ? 'Email: ' . $email : '',
+            $phone !== '' ? 'Phone: ' . $phone : '',
+            $website !== '' ? 'Web: ' . $website : '',
+        ]);
+        if ($contactText) {
+            $lines[] = implode('  ', $contactText);
+        }
         if ($address) {
             $lines[] = 'Address: ' . $address;
         }

@@ -17,5 +17,5 @@ return [
     ['How do you protect my personal information?',
      'We handle personal information in line with our Privacy Policy and the Protection of Personal Information Act (POPIA). Documents you upload are stored privately and are only available to authorised staff.'],
     ['How do I contact you?',
-     'Use the enquiry form on the Contact Us page, email investment@oludnam.co.za or call +27 63 507 0115.'],
+     'Use the enquiry form on the Contact Us page' . (company('email') ? ', email ' . company('email') : '') . (company('phone') ? ' or call ' . company('phone') : '') . '.'],
 ];

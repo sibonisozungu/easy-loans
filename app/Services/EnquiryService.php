@@ -44,11 +44,14 @@ final class EnquiryService
         }
         $id = $repo->create($d, $ip, mb_substr($userAgent, 0, 255));
         AuditLogger::log(null, 'enquiry.received', 'enquiry', $id);
-        Mailer::sendTemplate((string) company('email'), '[Website enquiry #' . $id . '] ' . $d['subject'], [
-            'heading' => 'New website enquiry',
-            'paragraphs' => ['Reply to this email to answer ' . $d['name'] . ' directly.'],
-            'facts' => ['Name' => $d['name'], 'Email' => $d['email'], 'Phone' => $d['phone'] ?: 'Not given', 'Subject' => $d['subject'], 'Message' => $d['message']],
-            'preheader' => $d['subject'] . ' from ' . $d['name'],
-        ], $d['email']);        return ['errors' => [], 'id' => $id, 'limited' => false];
+        if (company('email')) {
+            Mailer::sendTemplate((string) company('email'), '[Website enquiry #' . $id . '] ' . $d['subject'], [
+                'heading' => 'New website enquiry',
+                'paragraphs' => ['Reply to this email to answer ' . $d['name'] . ' directly.'],
+                'facts' => ['Name' => $d['name'], 'Email' => $d['email'], 'Phone' => $d['phone'] ?: 'Not given', 'Subject' => $d['subject'], 'Message' => $d['message']],
+                'preheader' => $d['subject'] . ' from ' . $d['name'],
+            ], $d['email']);
+        }
+        return ['errors' => [], 'id' => $id, 'limited' => false];
     }
 }

@@ -1,4 +1,4 @@
--- First administrator for OLUDNAM. Run once in phpMyAdmin (select the database, then SQL) after every
+-- First administrator. Run once in phpMyAdmin (select the database, then SQL) after every
 -- file in database/migrations/ has been applied.
 --
 -- Do not type a plain password into this file. Make the hash on your own computer:

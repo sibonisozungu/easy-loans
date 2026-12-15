@@ -64,7 +64,7 @@
 <section class="block alt">
     <div class="container split">
         <div>
-            <span class="eyebrow">Why OLUDNAM</span>
+            <span class="eyebrow">Why <?= e(company('short_name')) ?></span>
             <h2>Clear, secure and easy to follow</h2>
             <p class="section-intro">Everything happens in your secure applicant portal, from your first application to your repayments, with a consultant available to help.</p>
             <ul class="checklist">
@@ -76,7 +76,7 @@
             <p><a href="/how-it-works" class="btn btn-primary">See how it works <?= icon('arrow') ?></a></p>
         </div>
         <div class="emblem">
-            <img class="emblem-logo" src="<?= e(asset('images/logo.png')) ?>" alt="OLUDNAM logo" width="120" height="156">
+            <img class="emblem-logo" src="<?= e(asset('images/logo.png')) ?>" alt="<?= e(company('name')) ?> logo" width="120" height="120">
             <strong><?= e(company('tagline')) ?></strong>
             <div class="stats">
                 <div class="stat"><div class="stat-value"><span data-count="4">4</span></div><div class="stat-label">Loan solutions</div></div>

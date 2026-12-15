@@ -49,7 +49,7 @@ $menu = $menus[$role] ?? [];
 <div class="app-layout">
     <header class="mobile-topbar">
         <button class="mobile-menu-btn" type="button" aria-label="Open menu" aria-controls="sidebar" data-sidebar-toggle><?= icon('menu') ?></button>
-        <span class="mobile-title"><a href="/portal" class="brand-link">OLUDNAM</a></span>
+        <span class="mobile-title"><a href="/portal" class="brand-link"><?= e(company('short_name')) ?></a></span>
         <span class="avatar avatar-sm" aria-hidden="true"><?= e($initial) ?></span>
     </header>
     <div class="sidebar-overlay" data-sidebar-toggle></div>
@@ -57,8 +57,8 @@ $menu = $menus[$role] ?? [];
     <aside class="sidebar" id="sidebar" aria-label="Portal navigation">
         <div class="sidebar-brand">
             <a href="/portal" class="brand brand-light">
-                <img class="brand-logo" src="<?= e(asset('images/logo.png')) ?>" alt="" width="33" height="42">
-                <span class="brand-text"><strong>OLUDNAM</strong><small><?= e(ucfirst($role)) ?> portal</small></span>
+                <img class="brand-logo" src="<?= e(asset('images/logo.png')) ?>" alt="" width="42" height="42">
+                <span class="brand-text"><strong><?= e(company('short_name')) ?></strong><small><?= e(ucfirst($role)) ?> portal</small></span>
             </a>
             <button class="sidebar-close" type="button" aria-label="Close menu" data-sidebar-toggle><?= icon('x') ?></button>
         </div>
