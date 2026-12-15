@@ -31,7 +31,7 @@ function row(string $email): ?array
     return $s->fetch() ?: null;
 }
 
-$base = 'http://localhost:8080';
+$base = 'http://localhost:8180';
 $pdo = Database::pdo();
 
 // Clean slate so the suite can be re-run.
@@ -39,7 +39,7 @@ $pdo->exec('DELETE FROM login_attempts');
 $pdo->exec('SET FOREIGN_KEY_CHECKS=0');
 $pdo->exec("DELETE FROM users WHERE email LIKE '%@example.com'");
 $pdo->exec('SET FOREIGN_KEY_CHECKS=1');
-$pdo->exec("UPDATE users SET google_id = NULL WHERE email LIKE '%@oludnam.local'");
+$pdo->exec("UPDATE users SET google_id = NULL WHERE email LIKE '%@easyloans.local'");
 
 echo "Public pages and headers\n";
 $b = new Browser();
@@ -62,7 +62,7 @@ check('POST without CSRF token rejected (403)', $noCsrf['status'] === 403);
 echo "Password login for each role\n";
 foreach (['applicant', 'consultant', 'admin', 'finance'] as $role) {
     $u = new Browser();
-    $r = $u->login("{$role}@oludnam.local", SEED_PASSWORD);
+    $r = $u->login("{$role}@easyloans.local", SEED_PASSWORD);
     check("{$role} signs in and lands on /{$role}", str_ends_with($r['url'], "/{$role}") && str_contains($r['body'], ucfirst($role) . ' dashboard'), $r['url']);
     if ($role === 'applicant') {
         $forbidden = $u->get($base . '/admin');
@@ -82,16 +82,16 @@ check('CSP allows reCAPTCHA on the login page only', str_contains($cp->lastHeade
 $cp->get($base . '/about');
 check('CSP on other pages stays strict', !str_contains($cp->lastHeaders['content-security-policy'] ?? '', 'unsafe-inline') && !str_contains($cp->lastHeaders['content-security-policy'] ?? '', 'recaptcha'));
 $cp->sendCaptcha = false;
-$r = $cp->login('applicant@oludnam.local', SEED_PASSWORD);
+$r = $cp->login('applicant@easyloans.local', SEED_PASSWORD);
 check('password login without the captcha token is refused', str_contains($r['body'], 'not a robot') && str_ends_with($r['url'], '/login'));
 $r = $cp->post($base . '/register', ['_csrf' => $cp->csrf($base . '/register'), 'first_name' => 'No', 'last_name' => 'Captcha', 'email' => 'nocaptcha@example.com', 'password' => 'CorrectHorse123', 'password_confirm' => 'CorrectHorse123', 'consent' => '1']);
 check('registration without the captcha token is refused', str_contains($r['body'], 'not a robot') && row('nocaptcha@example.com') === null);
 $cp->sendCaptcha = true;
-$r = $cp->login('applicant@oludnam.local', SEED_PASSWORD);
+$r = $cp->login('applicant@easyloans.local', SEED_PASSWORD);
 check('login with a captcha token succeeds', str_ends_with($r['url'], '/applicant'), $r['url']);
 echo "Bad credentials and throttling\n";
 $bad = new Browser();
-$r = $bad->login('applicant@oludnam.local', 'wrong-password');
+$r = $bad->login('applicant@easyloans.local', 'wrong-password');
 check('wrong password shows generic error', str_contains($r['body'], 'Incorrect email or password.'));
 $r = $bad->login('nobody@example.com', 'wrong-password');
 check('unknown email shows the same generic error', str_contains($r['body'], 'Incorrect email or password.'));
@@ -125,7 +125,7 @@ $login = $g->get($base . '/login');
 check('Google button shown when configured', str_contains($login['body'], 'Continue with Google'));
 
 $google = static function (Browser $br, string $mockUser, ?string $state = null): array {
-    $start = $br->get('http://localhost:8080/auth/google', false);
+    $start = $br->get('http://localhost:8180/auth/google', false);
     $loc = (string) $start['location'];
     if ($state !== null) {
         $loc = preg_replace('/state=[a-f0-9]+/', 'state=' . $state, $loc);
@@ -163,7 +163,7 @@ check('cancelled Google sign-in returns to login with a message', str_ends_with(
 
 $r = $google(new Browser(), 'admin');
 check('existing staff account signs in via Google and keeps its role', str_ends_with($r['url'], '/admin'), $r['url']);
-$a = row('admin@oludnam.local');
+$a = row('admin@easyloans.local');
 check('Google identity linked to existing verified account', $a['google_id'] === 'g-1005' && $a['password_hash'] !== null);
 
 echo "Account takeover protection\n";

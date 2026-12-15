@@ -32,7 +32,7 @@ function csrfFrom(Browser $b, string $url): string
 }
 function send(Browser $b, string $url, array $data, ?string $tokenPage = null): array
 {
-    return $b->post('http://localhost:8080' . $url, ['_csrf' => csrfFrom($b, 'http://localhost:8080' . ($tokenPage ?? $url))] + $data);
+    return $b->post('http://localhost:8180' . $url, ['_csrf' => csrfFrom($b, 'http://localhost:8180' . ($tokenPage ?? $url))] + $data);
 }
 function json(array $r): array
 {
@@ -48,7 +48,7 @@ function apiPost(string $path, array $body, string $contentType = 'application/j
     return ['status' => $s, 'body' => $b];
 }
 
-$base = 'http://localhost:8080';
+$base = 'http://localhost:8180';
 $run = substr(bin2hex(random_bytes(4)), 0, 8);
 Db::exec('DELETE FROM login_attempts');
 Db::exec('DELETE FROM enquiries');
@@ -180,11 +180,11 @@ Db::exec('DELETE FROM enquiries');
 echo "Applicant API\n";
 check('signed-out call gets 401 JSON', ($r = (new Browser())->get($base . '/api/v1/applicant/applications'))['status'] === 401 && (json($r)['error']['code'] ?? '') === 'unauthenticated');
 $C = new Browser();
-$C->login('consultant@oludnam.local', 'ChangeMe!12345');
+$C->login('consultant@easyloans.local', 'ChangeMe!12345');
 check('wrong role gets 403 JSON', $C->get($base . '/api/v1/applicant/applications')['status'] === 403);
 $product = Db::one('SELECT id FROM loan_products WHERE slug = "personal"');
 $mine = (int) Db::insert('INSERT INTO applications (reference, applicant_id, product_id, amount_requested, term_months, status) VALUES (?, ?, ?, 2500, 6, "draft")', ["OLD-API-{$run}", $uid, $product['id']]);
-$theirs = (int) Db::insert('INSERT INTO applications (reference, applicant_id, product_id, amount_requested, term_months, status) VALUES (?, ?, ?, 900, 3, "draft")', ["OLD-APX-{$run}", (int) Db::value('SELECT id FROM users WHERE email = "applicant@oludnam.local"'), $product['id']]);
+$theirs = (int) Db::insert('INSERT INTO applications (reference, applicant_id, product_id, amount_requested, term_months, status) VALUES (?, ?, ?, 900, 3, "draft")', ["OLD-APX-{$run}", (int) Db::value('SELECT id FROM users WHERE email = "applicant@easyloans.local"'), $product['id']]);
 $A2 = new Browser();
 $A2->login($email, 'BrandNewPass123');
 $j = json($A2->get($base . '/api/v1/applicant/applications'));
@@ -194,7 +194,7 @@ check('and gets 404 for somebody else\'s', $A2->get($base . "/api/v1/applicant/a
 check('profile endpoint never returns the full ID number', !str_contains($A2->get($base . '/api/v1/applicant/profile')['body'], '"id_number"'));
 
 echo "Repayment reminders\n";
-$uid2 = (int) Db::value('SELECT id FROM users WHERE email = "applicant@oludnam.local"');
+$uid2 = (int) Db::value('SELECT id FROM users WHERE email = "applicant@easyloans.local"');
 $appR = (int) Db::insert('INSERT INTO applications (reference, applicant_id, product_id, amount_requested, term_months, status) VALUES (?, ?, ?, 1000, 3, "active")', ["OLD-REM-{$run}", $uid2, $product['id']]);
 $loanR = (int) Db::insert('INSERT INTO loans (application_id, applicant_id, loan_number, principal, interest_rate, term_months, installment, initiation_fee, monthly_service_fee, total_repayable, disbursed_on, first_due_date) VALUES (?, ?, ?, 1000, 24, 3, 400, 0, 0, 1200, CURDATE(), CURDATE())', [$appR, $uid2, "LN-REM-{$run}"]);
 foreach ([[1, '-40 day'], [2, '+2 day'], [3, '+40 day']] as [$n, $off]) {

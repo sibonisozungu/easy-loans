@@ -1,10 +1,11 @@
 # Local development and login testing only. Not used in production.
+name: easyloans
 services:
   web:
     build: .
-    container_name: oludnam-web
+    container_name: easyloans-web
     ports:
-      - "8080:80"
+      - "8180:80"
     volumes:
       - .:/var/www/app
     depends_on:
@@ -13,7 +14,7 @@ services:
     environment:
       APP_ENV: local
       APP_DEBUG: "true"
-      APP_URL: http://localhost:8080
+      APP_URL: http://localhost:8180
       # Development-only key for encrypting ID and bank numbers. Production uses its own key in .env.
       MAIL_TRANSPORT: smtp
       SMTP_HOST: mailpit
@@ -21,17 +22,17 @@ services:
       SMTP_ENCRYPTION: none
       SMTP_USER: ""
       SMTP_PASS: ""
-      APP_KEY: base64:b2x1ZG5hbS1sb2NhbC1kZXYta2V5LTAxMjM0NTY3ODk=
+      APP_KEY: base64:ZWFzeWxvYW5zLWxvY2FsLWRldi1rZXktMDEyMzQ1Njc=
       DB_HOST: db
       DB_PORT: "3306"
-      DB_NAME: oludnam
-      DB_USER: oludnam
-      DB_PASS: oludnam_dev
+      DB_NAME: easyloans
+      DB_USER: easyloans
+      DB_PASS: easyloans_dev
       # Google sign-in points at the mock provider below. The authorize URL is opened by the
       # browser (localhost); token and userinfo are called server-to-server (container name).
       GOOGLE_CLIENT_ID: mock-client-id
       GOOGLE_CLIENT_SECRET: mock-client-secret
-      GOOGLE_AUTH_URL: http://localhost:8095/authorize
+      GOOGLE_AUTH_URL: http://localhost:8195/authorize
       GOOGLE_TOKEN_URL: http://mock-google:8090/token
       GOOGLE_USERINFO_URL: http://mock-google:8090/userinfo
       # Google's published reCAPTCHA v2 TEST keys (docs: developers.google.com/recaptcha/docs/faq).
@@ -43,12 +44,12 @@ services:
 
   db:
     image: mysql:8.0
-    container_name: oludnam-db
+    container_name: easyloans-db
     environment:
       MYSQL_ROOT_PASSWORD: root_dev
-      MYSQL_DATABASE: oludnam
-      MYSQL_USER: oludnam
-      MYSQL_PASSWORD: oludnam_dev
+      MYSQL_DATABASE: easyloans
+      MYSQL_USER: easyloans
+      MYSQL_PASSWORD: easyloans_dev
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
@@ -60,28 +61,28 @@ services:
   # Fake Google OAuth server so sign-in can be tested without real credentials.
   mock-google:
     image: php:8.2-cli
-    container_name: oludnam-mock-google
+    container_name: easyloans-mock-google
     ports:
-      - "8095:8090"
+      - "8195:8090"
     volumes:
       - ./tests/mock-google:/srv
     working_dir: /srv
     command: php -S 0.0.0.0:8090 index.php
 
-  # Catches every email the app sends so verification and reset links can be tested. Inbox: http://localhost:8025
+  # Catches every email the app sends so verification and reset links can be tested. Inbox: http://localhost:8125
   mailpit:
     image: axllent/mailpit:latest
-    container_name: oludnam-mailpit
+    container_name: easyloans-mailpit
     ports:
-      - "8025:8025"
+      - "8125:8025"
     environment:
       MP_MAX_MESSAGES: 500
 
   phpmyadmin:
     image: phpmyadmin:latest
-    container_name: oludnam-pma
+    container_name: easyloans-pma
     ports:
-      - "8081:80"
+      - "8181:80"
     environment:
       PMA_HOST: db
     depends_on:

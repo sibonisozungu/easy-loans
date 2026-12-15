@@ -18,7 +18,7 @@ final class Browser
     private function rewrite(string $url): string
     {
         return str_replace(
-            ['http://localhost:8080', 'http://localhost:8095'],
+            ['http://localhost:8180', 'http://localhost:8195'],
             ['http://localhost', 'http://mock-google:8090'],
             $url
         );
@@ -62,7 +62,7 @@ final class Browser
             curl_close($ch);
             $location = $this->lastHeaders['location'] ?? null;
             if ($follow && $location !== null && $status >= 300 && $status < 400) {
-                $url = str_starts_with($location, '/') ? 'http://localhost:8080' . $location : $location;
+                $url = str_starts_with($location, '/') ? 'http://localhost:8180' . $location : $location;
                 $method = 'GET';
                 $post = [];
                 continue;
@@ -91,14 +91,14 @@ final class Browser
 
     public function login(string $email, string $password): array
     {
-        $token = $this->csrf('http://localhost:8080/login');
-        return $this->post('http://localhost:8080/login', ['_csrf' => $token, 'email' => $email, 'password' => $password]);
+        $token = $this->csrf('http://localhost:8180/login');
+        return $this->post('http://localhost:8180/login', ['_csrf' => $token, 'email' => $email, 'password' => $password]);
     }
 
     public function logout(): array
     {
-        $page = $this->get('http://localhost:8080/portal');
+        $page = $this->get('http://localhost:8180/portal');
         preg_match('/name="_csrf" value="([a-f0-9]+)"/', $page['body'], $m);
-        return $this->post('http://localhost:8080/logout', ['_csrf' => $m[1] ?? '']);
+        return $this->post('http://localhost:8180/logout', ['_csrf' => $m[1] ?? '']);
     }
 }

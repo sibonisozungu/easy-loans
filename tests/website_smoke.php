@@ -26,7 +26,7 @@ function has(array $r, string $text): bool
     return str_contains($r['body'], $text);
 }
 
-$base = 'http://localhost:8080';
+$base = 'http://localhost:8180';
 $pdo = Database::pdo();
 $pdo->exec('DELETE FROM enquiries');
 $pdo->exec('DELETE FROM login_attempts');
@@ -80,7 +80,7 @@ $sitemap = $b->get($base . '/sitemap.xml');
 $xml = @simplexml_load_string($sitemap['body']);
 check('sitemap.xml is valid XML listing the public pages', $xml !== false && count($xml->url) === 12 && str_contains($sitemap['body'], '/loans'));
 $u = new Browser();
-$u->login('applicant@oludnam.local', 'ChangeMe!12345');
+$u->login('applicant@easyloans.local', 'ChangeMe!12345');
 $dash = $u->get($base . '/applicant');
 check('portal pages are noindex (header and meta)', str_contains($u->lastHeaders['x-robots-tag'] ?? '', 'noindex') && str_contains($dash['body'], 'name="robots" content="noindex'));
 check('portal uses the sidebar layout', str_contains($dash['body'], 'class="sidebar"') && str_contains($dash['body'], 'Applicant dashboard'));

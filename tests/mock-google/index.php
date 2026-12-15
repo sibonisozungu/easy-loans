@@ -6,10 +6,10 @@
 
 $users = [
     'newuser'    => ['sub' => 'g-1001', 'email' => 'new.google.user@example.com', 'email_verified' => true,  'given_name' => 'Nandi', 'family_name' => 'Google'],
-    'applicant'  => ['sub' => 'g-1002', 'email' => 'applicant@oludnam.local',     'email_verified' => true,  'given_name' => 'Applicant', 'family_name' => 'Test'],
+    'applicant'  => ['sub' => 'g-1002', 'email' => 'applicant@easyloans.local',     'email_verified' => true,  'given_name' => 'Applicant', 'family_name' => 'Test'],
     'unverified' => ['sub' => 'g-1003', 'email' => 'unverified@example.com',      'email_verified' => false, 'given_name' => 'Una', 'family_name' => 'Verified'],
     'preregistered' => ['sub' => 'g-1004', 'email' => 'victim@example.com',       'email_verified' => true,  'given_name' => 'Vic', 'family_name' => 'Tim'],
-    'admin'      => ['sub' => 'g-1005', 'email' => 'admin@oludnam.local',         'email_verified' => true,  'given_name' => 'Admin', 'family_name' => 'Test'],
+    'admin'      => ['sub' => 'g-1005', 'email' => 'admin@easyloans.local',         'email_verified' => true,  'given_name' => 'Admin', 'family_name' => 'Test'],
 ];
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);

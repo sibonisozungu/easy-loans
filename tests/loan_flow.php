@@ -48,7 +48,7 @@ function csrfFrom(Browser $b, string $url): string
 /** POST a form to $url, fetching a CSRF token from $tokenPage first. */
 function send(Browser $b, string $url, array $data, ?string $tokenPage = null): array
 {
-    return $b->post('http://localhost:8080' . $url, ['_csrf' => csrfFrom($b, 'http://localhost:8080' . ($tokenPage ?? $url))] + $data);
+    return $b->post('http://localhost:8180' . $url, ['_csrf' => csrfFrom($b, 'http://localhost:8180' . ($tokenPage ?? $url))] + $data);
 }
 function pdfFile(string $label = 'test'): CURLFile
 {
@@ -65,14 +65,14 @@ function userId(string $email): int
     return (int) Db::value('SELECT id FROM users WHERE email = ?', [$email]);
 }
 
-$base = 'http://localhost:8080';
+$base = 'http://localhost:8180';
 $pdo = Database::pdo();
 $pdo->exec('DELETE FROM login_attempts');
 // Known starting point for the seeded staff.
-$pdo->exec("UPDATE users SET approval_limit = 15000 WHERE email = 'consultant2@oludnam.local'");
+$pdo->exec("UPDATE users SET approval_limit = 15000 WHERE email = 'consultant2@easyloans.local'");
 $pdo->exec("UPDATE pending_changes SET status = 'cancelled' WHERE status = 'pending'");
 Mailpit::clear();
-$pdo->exec("UPDATE users SET status = 'active' WHERE email LIKE '%@oludnam.local'");
+$pdo->exec("UPDATE users SET status = 'active' WHERE email LIKE '%@easyloans.local'");
 
 $run = substr(bin2hex(random_bytes(4)), 0, 8);
 $email = "loan.{$run}@example.com";
@@ -87,7 +87,7 @@ $M2 = new Browser();  // second administrator (dual control)
 $F1 = new Browser();  // finance maker
 $F2 = new Browser();  // finance checker
 foreach ([[$O, 'applicant'], [$C1, 'consultant'], [$C2, 'consultant2'], [$M, 'admin'], [$M2, 'admin2'], [$F1, 'finance'], [$F2, 'finance2']] as [$b, $who]) {
-    $b->login("{$who}@oludnam.local", 'ChangeMe!12345');
+    $b->login("{$who}@easyloans.local", 'ChangeMe!12345');
 }
 echo "Product gating and administrator access\n";
 $products = Db::all('SELECT * FROM loan_products ORDER BY id');
@@ -121,7 +121,7 @@ $r = send($C1, "/staff/requests/product/{$emergency['id']}", ['reason' => ''] + 
 check('a request needs a reason', has($r, 'Explain what you need') && (int) Db::value('SELECT COUNT(*) FROM pending_changes') === $before);
 send($C1, "/staff/requests/product/{$emergency['id']}", $cReq, $reqUrl);
 $req = Db::one('SELECT * FROM pending_changes WHERE kind = "product" AND status = "pending" ORDER BY id DESC LIMIT 1');
-check('a consultant\'s product change is only a request, the product does not change', $req && (int) $req['proposed_by'] === userId('consultant@oludnam.local') && (float) Db::value('SELECT min_amount FROM loan_products WHERE id = ?', [$emergency['id']]) === (float) $emergency['min_amount']);
+check('a consultant\'s product change is only a request, the product does not change', $req && (int) $req['proposed_by'] === userId('consultant@easyloans.local') && (float) Db::value('SELECT min_amount FROM loan_products WHERE id = ?', [$emergency['id']]) === (float) $emergency['min_amount']);
 $r = send($C1, '/admin/products/' . $emergency['id'], $cReq, $reqUrl);
 check('a consultant cannot save products directly (403)', $r['status'] === 403 && (float) Db::value('SELECT min_amount FROM loan_products WHERE id = ?', [$emergency['id']]) === (float) $emergency['min_amount']);
 $r = send($C1, "/admin/changes/{$req['id']}", ['decision' => 'approve'], $reqUrl);
@@ -142,10 +142,10 @@ $r = send($F1, '/staff/requests/limit', ['approval_limit' => '9000', 'reason' =>
 check('only consultants can ask for an approval limit', has($r, 'Only consultants'));
 send($C2, '/staff/requests/limit', ['approval_limit' => '20000', 'reason' => 'More loans are above my limit now'], $reqUrl);
 $lim = Db::one('SELECT * FROM pending_changes WHERE kind = "user" AND status = "pending" ORDER BY id DESC LIMIT 1');
-check('a consultant\'s approval-limit request waits, the limit does not change', $lim && (float) Db::value('SELECT approval_limit FROM users WHERE email = "consultant2@oludnam.local"') === 15000.0);
+check('a consultant\'s approval-limit request waits, the limit does not change', $lim && (float) Db::value('SELECT approval_limit FROM users WHERE email = "consultant2@easyloans.local"') === 15000.0);
 send($M, "/admin/changes/{$lim['id']}", ['decision' => 'approve', 'note' => ''], '/admin/changes');
-check('once the administrator approves, the new limit applies', (float) Db::value('SELECT approval_limit FROM users WHERE email = "consultant2@oludnam.local"') === 20000.0);
-$pdo->exec("UPDATE users SET approval_limit = 15000 WHERE email = 'consultant2@oludnam.local'");
+check('once the administrator approves, the new limit applies', (float) Db::value('SELECT approval_limit FROM users WHERE email = "consultant2@easyloans.local"') === 20000.0);
+$pdo->exec("UPDATE users SET approval_limit = 15000 WHERE email = 'consultant2@easyloans.local'");
 send($F1, '/staff/requests/other', ['request' => 'Please add a second bank to the list of banks'], $reqUrl);
 $oth = Db::one('SELECT * FROM pending_changes WHERE kind = "other" AND status = "pending" ORDER BY id DESC LIMIT 1');
 check('staff can send a general request to the administrators', $oth && str_contains((string) $oth['reason'], 'second bank'));
@@ -221,12 +221,12 @@ $r = send($A, "/applicant/applications/{$appId}/submit", [], "/applicant/applica
 check('an application cannot be submitted before the email address is confirmed', has($r, 'Confirm your email address') && status($appId) === 'draft');
 $A->get($base . (string) Mailpit::link($email, '/verify-email/'));
 // Only one consultant is active: the application goes straight to them.
-$pdo->exec("UPDATE users SET status = 'suspended' WHERE email = 'consultant2@oludnam.local'");
+$pdo->exec("UPDATE users SET status = 'suspended' WHERE email = 'consultant2@easyloans.local'");
 $r = send($A, "/applicant/applications/{$appId}/submit", [], "/applicant/applications/{$appId}");
-$pdo->exec("UPDATE users SET status = 'active' WHERE email = 'consultant2@oludnam.local'");
+$pdo->exec("UPDATE users SET status = 'active' WHERE email = 'consultant2@easyloans.local'");
 check('complete application is submitted', has($r, 'has been submitted'));
-check('with one active consultant the application is allocated to them automatically', status($appId) === 'in_review' && (int) Db::value('SELECT consultant_id FROM applications WHERE id = ?', [$appId]) === userId('consultant@oludnam.local'));
-check('the next application would go to the consultant with the lighter workload', \App\Services\ApplicationService::leastLoadedConsultant() === userId('consultant2@oludnam.local'));
+check('with one active consultant the application is allocated to them automatically', status($appId) === 'in_review' && (int) Db::value('SELECT consultant_id FROM applications WHERE id = ?', [$appId]) === userId('consultant@easyloans.local'));
+check('the next application would go to the consultant with the lighter workload', \App\Services\ApplicationService::leastLoadedConsultant() === userId('consultant2@easyloans.local'));
 check('admin was notified of the new application', (int) Db::value('SELECT COUNT(*) FROM notifications n JOIN users u ON u.id = n.user_id WHERE u.role = "admin" AND n.title = "New application submitted"') > 0);
 check('another applicant cannot open the application', $O->get($base . "/applicant/applications/{$appId}")['status'] === 404);
 check('another applicant cannot download the document', $O->get($base . '/documents/' . $doc['id'])['status'] === 404);
@@ -238,7 +238,7 @@ $r = send($A, "/applicant/applications/{$appId}/update", ['amount' => '9999', 't
 check('a submitted application can no longer be edited', has($r, 'Only draft') && (float) Db::value('SELECT amount_requested FROM applications WHERE id = ?', [$appId]) === 5000.0);
 
 echo "Privileges\n";
-$f1id = userId('finance@oludnam.local');
+$f1id = userId('finance@easyloans.local');
 send($M, "/admin/users/{$f1id}/privileges", ['priv' => ['banking', 'disburse', 'repayments']], '/admin/users');
 check('administrator can switch a privilege off', \App\Services\Privileges::revoked(Db::one('SELECT * FROM users WHERE id = ?', [$f1id])) === ['settlements']);
 $r = send($F1, '/finance/settlements/1/provide', ['amount' => '1'], '/finance');
@@ -248,7 +248,7 @@ check('other finance officers keep the privilege', $r['status'] !== 403);
 $r = send($C1, "/admin/users/{$f1id}/privileges", ['priv' => []], '/admin/users');
 check('a consultant cannot manage privileges (403)', $r['status'] === 403);
 send($M, "/admin/users/{$f1id}/privileges", ['priv' => ['banking', 'disburse', 'repayments', 'settlements']], '/admin/users');
-check('administrator can switch it back on', \App\Services\Privileges::revoked(Db::one('SELECT * FROM users WHERE id = ?', [$f1id])) === []);$c1 = userId('consultant@oludnam.local');
+check('administrator can switch it back on', \App\Services\Privileges::revoked(Db::one('SELECT * FROM users WHERE id = ?', [$f1id])) === []);$c1 = userId('consultant@easyloans.local');
 check('a consultant cannot open the finance portal by default (403)', $C1->get($base . '/finance')['status'] === 403);
 send($M, "/admin/users/{$c1}/privileges", ['priv' => ['assess', 'decide', 'finance']], '/admin/users');
 check('administrator can grant finance duties to a consultant', Db::value('SELECT granted_privileges FROM users WHERE id = ?', [$c1]) === 'finance');
@@ -257,8 +257,8 @@ check('the consultant can then open the finance portal and sees it in the menu',
 check('an administrator can open the finance portal', $M->get($base . '/finance')['status'] === 200);
 send($M, "/admin/users/{$c1}/privileges", ['priv' => ['assess', 'decide']], '/admin/users');
 check('removing the grant blocks the finance portal again', $C1->get($base . '/finance')['status'] === 403 && Db::value('SELECT granted_privileges FROM users WHERE id = ?', [$c1]) === null);echo "Allocation and review\n";
-$c1id = userId('consultant@oludnam.local');
-$r = send($M, "/admin/applications/{$appId}/allocate", ['consultant_id' => (string) userId('applicant@oludnam.local')], "/admin/applications/{$appId}");
+$c1id = userId('consultant@easyloans.local');
+$r = send($M, "/admin/applications/{$appId}/allocate", ['consultant_id' => (string) userId('applicant@easyloans.local')], "/admin/applications/{$appId}");
 check('only a consultant can be chosen for allocation', (int) Db::value('SELECT consultant_id FROM applications WHERE id = ?', [$appId]) === $c1id);
 send($M, "/admin/applications/{$appId}/allocate", ['consultant_id' => (string) $c1id], "/admin/applications/{$appId}");
 check('admin allocates the application to a consultant', status($appId) === 'in_review' && (int) Db::value('SELECT consultant_id FROM applications WHERE id = ?', [$appId]) === $c1id);
@@ -306,10 +306,10 @@ echo "Approval authority\n";
 $appr = ['amount' => '5000', 'term_months' => '12', 'reason' => 'ok'];
 $r = send($C1, "/staff/applications/{$appId}/approve", $appr, "/consultant/applications/{$appId}");
 check('the recommending consultant cannot approve their own case', status($appId) === 'pending_approval');
-Db::exec("UPDATE users SET approval_limit = 1000 WHERE email = 'consultant2@oludnam.local'");
+Db::exec("UPDATE users SET approval_limit = 1000 WHERE email = 'consultant2@easyloans.local'");
 $r = send($C2, "/staff/applications/{$appId}/approve", $appr, "/consultant");
 check('approver cannot go above their approval limit', has($r, 'above your approval limit') && status($appId) === 'pending_approval');
-Db::exec("UPDATE users SET approval_limit = 15000 WHERE email = 'consultant2@oludnam.local'");
+Db::exec("UPDATE users SET approval_limit = 15000 WHERE email = 'consultant2@easyloans.local'");
 $r = send($M, "/staff/applications/{$appId}/approve", ['amount' => '6000'] + $appr, "/admin/applications/{$appId}");
 check('approved amount cannot exceed the amount requested', has($r, 'cannot exceed') && status($appId) === 'pending_approval');
 $r = send($C2, "/staff/applications/{$appId}/approve", ['term_months' => '99'] + $appr, "/consultant");
@@ -358,7 +358,7 @@ $r = send($F1, "/finance/applications/{$appId}/disburse", ['paid_date' => date('
 check('a future payment date is refused', has($r, 'not in the future'));
 $r = send($F1, "/finance/applications/{$appId}/disburse", $proof(), "/finance/applications/{$appId}");
 $disb = Db::one('SELECT * FROM disbursements WHERE application_id = ? ORDER BY id DESC', [$appId]);
-check('maker records the transfer with reference and proof of payment', $disb['status'] === 'pending_verification' && (int) $disb['maker_id'] === userId('finance@oludnam.local') && $disb['proof_document_id'] !== null);
+check('maker records the transfer with reference and proof of payment', $disb['status'] === 'pending_verification' && (int) $disb['maker_id'] === userId('finance@easyloans.local') && $disb['proof_document_id'] !== null);
 $r = send($F1, "/finance/applications/{$appId}/check", ['decision' => 'verify'], "/finance/applications/{$appId}");
 check('the maker cannot verify their own payment', has($r, 'different finance officer') && status($appId) === 'awaiting_disbursement');
 $r = send($F2, "/finance/applications/{$appId}/check", ['decision' => 'reject', 'note' => ''], "/finance/applications/{$appId}");
@@ -413,14 +413,14 @@ echo "Rejected payout and arrears\n";
 // Second case built directly in the database so the rejection and arrears paths can be tested.
 $uid = $applicantId;
 $app2 = Db::insert('INSERT INTO applications (reference, applicant_id, product_id, amount_requested, term_months, status, consultant_id, recommended_by, submitted_at, decided_at) VALUES (CONCAT("OLD-T2-", ?), ?, ?, 3000, 6, "awaiting_disbursement", ?, ?, NOW(), NOW())', [$run, $uid, $p['id'], $c1id, $c1id]);
-$apv = Db::insert('INSERT INTO approvals (application_id, approver_id, decision, approved_amount, approved_term) VALUES (?, ?, "approved", 3000, 6)', [$app2, userId('admin@oludnam.local')]);
+$apv = Db::insert('INSERT INTO approvals (application_id, approver_id, decision, approved_amount, approved_term) VALUES (?, ?, "approved", 3000, 6)', [$app2, userId('admin@easyloans.local')]);
 $off2 = \App\Services\OfferService::issue($apv, \App\Services\ApplicationService::find($app2), 3000.0, 6);
 Db::exec('UPDATE offers SET status = "accepted" WHERE id = ?', [$off2]);
 send($F1, "/finance/applications/{$app2}/verify-banking", [], "/finance/applications/{$app2}");
 send($F1, "/finance/applications/{$app2}/disburse", ['paid_date' => date('Y-m-d'), 'bank_reference' => 'FNB2-' . $run, 'proof' => pdfFile('p2')], "/finance/applications/{$app2}");
 send($F2, "/finance/applications/{$app2}/check", ['decision' => 'reject', 'note' => 'Reference does not match the bank statement'], "/finance/applications/{$app2}");
 check('checker can reject a payment record, sending it back', Db::value('SELECT status FROM disbursements WHERE application_id = ? ORDER BY id DESC LIMIT 1', [$app2]) === 'rejected' && status($app2) === 'awaiting_disbursement');
-check('maker is notified of the rejection', (int) Db::value('SELECT COUNT(*) FROM notifications WHERE title = "Disbursement rejected" AND user_id = ?', [userId('finance@oludnam.local')]) > 0);
+check('maker is notified of the rejection', (int) Db::value('SELECT COUNT(*) FROM notifications WHERE title = "Disbursement rejected" AND user_id = ?', [userId('finance@easyloans.local')]) > 0);
 $r = send($F2, "/finance/applications/{$app2}/verify-banking", [], "/finance/applications/{$app2}");
 send($F2, "/finance/applications/{$app2}/disburse", ['paid_date' => date('Y-m-d'), 'bank_reference' => 'FNB2B-' . $run, 'proof' => pdfFile('p2b')], "/finance/applications/{$app2}");
 send($F1, "/finance/applications/{$app2}/check", ['decision' => 'verify'], "/finance/applications/{$app2}");
@@ -447,8 +447,8 @@ check('new staff member is forced to change the temporary password', str_ends_wi
 check('they cannot reach anything else until they do', str_ends_with($N->get($base . '/finance')['url'], '/account/password'));
 $r = send($N, '/account/password', ['current_password' => $tempPass, 'password' => 'BrandNewPass123', 'password_confirm' => 'BrandNewPass123'], '/account/password');
 check('after changing it they reach their dashboard', $N->get($base . '/finance')['status'] === 200);
-$r = send($M, '/admin/users/' . userId('admin@oludnam.local'), ['role' => 'finance', 'status' => 'active', 'approval_limit' => ''], '/admin/users');
-check('admins cannot change their own role', has($r, 'cannot change your own') && Db::value('SELECT role FROM users WHERE email = "admin@oludnam.local"') === 'admin');
+$r = send($M, '/admin/users/' . userId('admin@easyloans.local'), ['role' => 'finance', 'status' => 'active', 'approval_limit' => ''], '/admin/users');
+check('admins cannot change their own role', has($r, 'cannot change your own') && Db::value('SELECT role FROM users WHERE email = "admin@easyloans.local"') === 'admin');
 send($M, '/admin/users/' . userId($staff), ['role' => 'finance', 'status' => 'suspended', 'approval_limit' => ''], '/admin/users');
 check('suspended staff are locked out', str_ends_with($N->get($base . '/finance')['url'], '/login'));
 $cons3 = "cons3.{$run}@example.com";
