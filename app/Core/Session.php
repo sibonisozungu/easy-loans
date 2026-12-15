@@ -16,7 +16,7 @@ final class Session
         ini_set('session.use_strict_mode', '1');
         ini_set('session.use_only_cookies', '1');
         ini_set('session.gc_maxlifetime', (string) max($idle, 1440));
-        session_name('oludnam_session');
+        session_name('app_session');
         session_set_cookie_params([
             'lifetime' => 0,
             'path' => '/',

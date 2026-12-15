@@ -35,7 +35,7 @@
             var dark = root.getAttribute('data-theme') === 'dark';
             var next = dark ? 'light' : 'dark';
             root.setAttribute('data-theme', next);
-            try { localStorage.setItem('oludnam-theme', next); } catch (e) { /* ignore */ }
+            try { localStorage.setItem('theme', next); } catch (e) { /* ignore */ }
         });
     });
 
