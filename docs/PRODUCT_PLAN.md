@@ -51,6 +51,7 @@ Each phase ends with all four test suites passing (`auth_smoke`, `website_smoke`
 - Rename dev accounts from `@oludnam.local` to `@easyloans.local` in the seed and tests.
 - Rename the session cookie and theme storage key to neutral names.
 - **Check:** the stack starts beside the OLUDNAM stack and all tests pass.
+- **Status:** done.
 
 ### Phase 1: Branding settings (medium)
 
@@ -64,6 +65,7 @@ Each phase ends with all four test suites passing (`auth_smoke`, `website_smoke`
 - Replace every hard-coded company reference in code, emails, the agreement PDF and JSON-LD with settings.
 - Neutral default branding ("Your Company", a placeholder logo, a neutral blue) so a fresh install looks finished.
 - **Check:** a grep for "oludnam" in `app/`, `resources/`, `public/` and `config/` finds nothing. Changing the logo and colour in the admin page changes the website, portal, emails and PDF without a deploy.
+- **Status:** done. Settings overrides and agreement-PDF branding are in. The colour is served as /brand/theme.css (not an inline <style> block) because the CSP blocks inline styles.
 
 ### Phase 2: Website content (medium)
 
